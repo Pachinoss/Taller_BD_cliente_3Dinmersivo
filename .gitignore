@@ -1,0 +1,12 @@
+# Ignore configuraciones sensibles
+.env
+
+# Ignorar carpetas de dependencias y temporales
+node_modules/
+vendor/
+.DS_Store
+*.log
+
+# Ignorar configuraciones locales de IDE
+.vscode/
+.idea/
