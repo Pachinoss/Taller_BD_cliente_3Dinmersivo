@@ -1,0 +1,57 @@
+<main class="booking-page">
+  <div class="kicker">Motor Performance · Cita para tu coche</div>
+  <h1>Volvamos a poner<br><span>tu coche a punto.</span></h1>
+  <p class="booking-lead">Cuéntanos qué necesita tu coche. Elige una fecha y te confirmaremos la cita.</p>
+  <div class="hood-controls"><button type="button" class="btn" id="hood-toggle" aria-pressed="false" disabled>Abrir capó</button></div>
+  <div class="booking-layout">
+    <form id="booking-form" data-authenticated="<?= empty($_SESSION['user_id']) ? 'false' : 'true' ?>">
+      <section class="booking-section">
+        <div class="booking-heading"><span>01</span><h2>¿Qué le pasa a tu coche?</h2></div>
+        <fieldset class="problem-grid"><legend class="sr-only">Selecciona el problema</legend>
+        <?php foreach (AppointmentService::options() as $key => [$label, $description]): ?>
+          <label class="problem-option"><input type="radio" name="servicio" value="<?= $key ?>" required><span><strong><?= $label ?></strong><small><?= $description ?></small></span></label>
+        <?php endforeach; ?>
+        </fieldset>
+        <label for="booking-description" id="description-label">Cuéntanos más (opcional)</label>
+        <textarea id="booking-description" maxlength="2000" rows="4" placeholder="Por ejemplo: al frenar noto una vibración en el volante…"></textarea>
+      </section>
+      <section class="booking-section">
+        <div class="booking-heading"><span>02</span><h2>Tu coche y tu cita</h2></div>
+        <?php if (empty($_SESSION['user_id'])): ?>
+          <p>Inicia sesión para seleccionar tu coche y enviar la solicitud.</p>
+          <button type="button" class="btn" onclick="showAuth('login')">Iniciar sesión</button>
+          <a class="btn" href="/Taller_BD_cliente/register">Crear cuenta</a>
+        <?php else: ?>
+          <label for="booking-vehicle">Selecciona tu coche</label>
+          <select id="booking-vehicle" required><option value="">Cargando coches…</option></select>
+          <p><a href="/Taller_BD_cliente/vehicles">Añadir o gestionar mis vehículos →</a></p>
+        <?php endif; ?>
+        <div class="booking-dates">
+          <div><label for="booking-date">Fecha solicitada</label><input id="booking-date" type="date" min="<?= date('Y-m-d') ?>" required></div>
+          <div><label for="booking-time">Hora solicitada</label><input id="booking-time" type="time" required></div>
+        </div>
+      </section>
+      <section class="booking-section">
+        <div class="booking-heading"><span>03</span><h2>Ubicación opcional</h2></div>
+        <p>Puedes adjuntar tu ubicación a la solicitud para que el taller sepa desde dónde vienes. También puedes continuar sin compartirla.</p>
+        <button type="button" class="btn" id="location-request">Compartir mi ubicación</button>
+        <button type="button" class="btn" id="location-remove" hidden>Quitar ubicación</button>
+        <p id="location-status" role="status">Tu navegador te pedirá permiso. Puedes aceptarlo o denegarlo.</p>
+      </section>
+      <p id="booking-error" class="form-error" role="alert" hidden></p>
+      <button type="submit" class="btn primary booking-submit" <?= empty($_SESSION['user_id']) ? 'disabled' : '' ?>>Enviar solicitud de cita</button>
+    </form>
+    <aside class="booking-summary">
+      <span class="kicker">Tu próxima visita</span>
+      <h2>Tu coche,<br>en buenas manos.</h2>
+      <dl><dt>Servicio</dt><dd id="summary-service">Selecciona un problema</dd><dt>Fecha y hora</dt><dd id="summary-date">Elige cuándo te viene bien</dd></dl>
+      <p>Atendemos exclusivamente coches.</p>
+      <p>La solicitud queda pendiente hasta que el taller confirme la disponibilidad.</p>
+    </aside>
+  </div>
+  <section id="booking-success" class="booking-section registration-success" tabindex="-1" hidden>
+    <div class="success-emblem" aria-hidden="true">✓</div><h2>Solicitud enviada</h2>
+    <p>Hemos recibido los datos de tu coche y del problema. Tu cita está pendiente de confirmación por el taller.</p>
+    <a class="btn primary" href="/Taller_BD_cliente/">Volver al inicio</a>
+  </section>
+</main>

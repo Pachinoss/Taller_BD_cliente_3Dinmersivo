@@ -1,0 +1,33 @@
+<?php
+class AppointmentService {
+    public static function options(): array {
+        return [
+            'mantenimiento' => ['Mantenimiento', 'Revisiones del motor, cambio de aceite y filtros'],
+            'frenos' => ['Frenos', 'Cambio de discos y pastillas; ruidos, vibraciones o poca frenada'],
+            'neumaticos' => ['Neumáticos', 'Cambio, reparación de pinchazos, permutación y alineación'],
+            'motor' => ['Motor', 'Pérdida de potencia o averías del motor'],
+            'bateria' => ['Batería y arranque', 'Revisión y sustitución de batería; problemas de arranque'],
+            'climatizacion' => ['Climatización', 'Recarga de aire acondicionado, detección de averías y eliminación de malos olores'],
+            'suspension' => ['Dirección y suspensión', 'Amortiguadores, trapecios y rótulas de dirección'],
+            'diagnostico' => ['Diagnóstico electrónico / OBD', 'Lectura de averías y testigos con LAUNCH con licencia'],
+            'embrague' => ['Embrague', 'Revisión y cambio de embrague'],
+            'correas' => ['Correas de servicio y distribución', 'Revisión y sustitución de correas'],
+            'fap' => ['Filtro de partículas (FAP)', 'Limpieza y vaciado del filtro de partículas'],
+            'scr' => ['Sistema SCR / AdBlue', 'Mantenimiento y sustitución del sistema SCR'],
+            'egr' => ['Sistema EGR', 'Mantenimiento y sustitución del sistema EGR'],
+            'reparacion' => ['Sustitución de piezas', 'Indica qué pieza necesitas revisar o sustituir'],
+            'reprogramacion' => ['Reprogramación', 'Stage 1, 2 y 3; FAP, SCR, EGR y P&B con BFLASH y GENIUS DIMSPORT'],
+            'multimedia' => ['Radio y cámara trasera', 'Cambio del sistema de radio e instalación de cámara trasera'],
+            'iluminacion' => ['Faros y bombillas', 'Cambio de bombillas, reglaje y pulido de faros'],
+            'escobillas' => ['Escobillas', 'Cambio de escobillas limpiaparabrisas'],
+            'pre_itv' => ['Revisión pre-ITV', 'Preparación y revisión del coche antes de la ITV'],
+            'itv' => ['Gestión de ITV', 'Solicitud para llevar tu coche a pasar la ITV'],
+            'matriculas' => ['Placas de matrícula', 'Sustitución de placas de matrícula'],
+            'otro' => ['Otro problema', 'Otros productos o servicios: describe lo que necesita tu coche'],
+        ];
+    }
+
+    public static function accepts($service): bool {
+        return is_string($service) && array_key_exists($service, self::options());
+    }
+}

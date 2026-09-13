@@ -1,0 +1,452 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { initializeBookingForm } from './booking-form.js';
+import { initializeVehicles } from './vehicles.js';
+
+initializeBookingForm();
+initializeVehicles();
+
+const base = '/Taller_BD_cliente/';
+const route = url => {
+    const path = new URL(url, location.href).pathname;
+    if ([base, base + 'home', base + 'index.php', base.slice(0, -1)].includes(path)) return 'home';
+    if ([base + 'register', base + 'register/'].includes(path)) return 'register';
+    if ([base + 'cita', base + 'cita/'].includes(path)) return 'cita';
+    if ([base + 'contacto', base + 'contacto/'].includes(path)) return 'contacto';
+    if ([base + 'vehicles', base + 'vehicles/'].includes(path)) return 'vehicles';
+    return null;
+};
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const host = document.getElementById('stage');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+catch (error) { window.finishSceneLoading?.(); }
+if (renderer) initializeScene();
+
+function initializeScene() {
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, .1, 100);
+    const homePosition = new THREE.Vector3(0, 2.4, 8.5);
+    const homeLook = new THREE.Vector3(0, 1, 0);
+    const look = homeLook.clone();
+    camera.position.copy(homePosition);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    renderer.setSize(innerWidth, innerHeight);
+    host.appendChild(renderer.domElement);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2.5));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2);
+    keyLight.position.set(3, 6, 5);
+    scene.add(keyLight);
+    const car = new THREE.Group();
+    car.rotation.y = -Math.PI / 2;
+    scene.add(car);
+    let currentRoute = route(location.href);
+    let flight = null;
+    let busy = false;
+    let loaded = false;
+    let manualRotation = car.rotation.y;
+    let wheel;
+    let frontWheel;
+    let steeringWheel;
+    let hood;
+    let hoodPivot;
+    let hoodCenter;
+    let hoodAngle = 0;
+    let hoodOpenAngle = 0;
+    let hoodOpen = false;
+    let hoodManuallyControlled = false;
+    let hoodMotion = null;
+    let engineInsert;
+    let loginReturn = null;
+    let sideAxis = 'x';
+    let queuedHistory = null;
+    let homeRotation = car.rotation.y;
+    let modelReady;
+    const ready = new Promise(resolve => { modelReady = resolve; });
+    new GLTFLoader().load(base + 'public/models/audi.glb', gltf => {
+        const model = gltf.scene;
+        const box = new THREE.Box3().setFromObject(model);
+        const size = box.getSize(new THREE.Vector3());
+        sideAxis = size.x < size.z ? 'x' : 'z';
+        const scale = 8 / Math.max(size.x, size.y, size.z);
+        model.scale.setScalar(scale);
+        model.position.copy(box.getCenter(new THREE.Vector3()).multiplyScalar(-scale));
+        model.position.y += size.y * scale / 2;
+        car.add(model);
+        car.updateMatrixWorld(true);
+        // Encuadrar una rueda real del modelo, no una coordenada estimada.
+        const wheels = [];
+        const hoodParts = [];
+        model.traverse(object => {
+            if (object.isMesh && /INT_STEERING_WHEEL_mm_sw/i.test(object.name)) steeringWheel = object;
+            if (object.isMesh && /LOD_A_HOOD_/i.test(object.name)) hoodParts.push(object);
+            if (object.isMesh && /HOOD_mm_ext/i.test(object.name)) hood = object;
+            if (object.isMesh && /WHEEL_REAR/i.test(object.name)) wheels.push(object);
+        });
+        wheels.sort((a, b) => new THREE.Box3().setFromObject(b).getCenter(new THREE.Vector3()).z - new THREE.Box3().setFromObject(a).getCenter(new THREE.Vector3()).z);
+        wheel = wheels[0] || model;
+        const rearSide = car.worldToLocal(new THREE.Box3().setFromObject(wheel).getCenter(new THREE.Vector3()))[sideAxis];
+        const fronts = [];
+        model.traverse(object => {
+            if (object.isMesh && /LOD_A_WHEEL_mm/i.test(object.name) && !/STEERING/i.test(object.name)) fronts.push(object);
+        });
+        // La rueda delantera del lado opuesto a la trasera mostrada en registro.
+        frontWheel = fronts.find(object => {
+            const center = car.worldToLocal(new THREE.Box3().setFromObject(object).getCenter(new THREE.Vector3()));
+            return Math.sign(center[sideAxis]) !== Math.sign(rearSide);
+        }) || fronts[0] || wheel;
+        loaded = true;
+        hood ||= model;
+        if (hoodParts.length) {
+            const bounds = new THREE.Box3();
+            const inverse = car.matrixWorld.clone().invert();
+            hoodParts.forEach(part => {
+                part.geometry.computeBoundingBox();
+                const box = part.geometry.boundingBox;
+                const matrix = inverse.clone().multiply(part.matrixWorld);
+                for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+                    bounds.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(matrix));
+                }
+            });
+            hoodCenter = bounds.getCenter(new THREE.Vector3());
+            const lengthAxis = sideAxis === 'x' ? 'z' : 'x';
+            const frontSign = Math.sign(hoodCenter[lengthAxis]) || 1;
+            hoodPivot = new THREE.Group();
+            hoodPivot.position.copy(hoodCenter);
+            hoodPivot.position[lengthAxis] = frontSign < 0 ? bounds.max[lengthAxis] : bounds.min[lengthAxis];
+            hoodPivot.position.y = bounds.max.y;
+            car.add(hoodPivot);
+            car.updateMatrixWorld(true);
+            hoodParts.forEach(part => hoodPivot.attach(part));
+            hoodOpenAngle = (sideAxis === 'z' ? frontSign : -frontSign) * THREE.MathUtils.degToRad(65);
+            // Imagen cenital ficticia bajo el capó, fija al coche y no a la bisagra.
+            new THREE.TextureLoader().load(base + 'public/img/engine-bay-v2.png', texture => {
+                texture.colorSpace = THREE.SRGBColorSpace;
+                texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+                const width = (bounds.max[sideAxis] - bounds.min[sideAxis]) * .88;
+                const depth = (bounds.max[lengthAxis] - bounds.min[lengthAxis]) * .82;
+                // Contorno recortado dentro de la silueta de la imagen; excluye el fondo.
+                const outline = [[-.25, .46], [.25, .46], [.36, .43], [.40, .40], [.46, .30], [.475, .23],
+                [.475, -.06], [.43, -.20], [.40, -.32], [.34, -.40], [.25, -.455],
+                [-.25, -.455], [-.34, -.40], [-.40, -.32], [-.43, -.20], [-.475, -.06],
+                [-.475, .23], [-.46, .30], [-.40, .40], [-.36, .43]];
+                const shape = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x * width, y * depth)));
+                const geometry = new THREE.ShapeGeometry(shape);
+                const positions = geometry.attributes.position;
+                const uv = geometry.attributes.uv;
+                for (let i = 0; i < positions.count; i++) {
+                    uv.setXY(i, positions.getX(i) / width + .5, positions.getY(i) / depth + .5);
+                }
+                // Más luminosidad y reflejo suave, conservando la iluminación de la escena.
+                const material = new THREE.MeshStandardMaterial({
+                    map: texture,
+                    roughness: .199,
+                    metalness: .925, color: 0xe0e0e0, emissive: 0xffffff, emissiveMap: texture,
+                    emissiveIntensity: .18, side: THREE.DoubleSide
+                });
+                const engineSurface = new THREE.Mesh(geometry, material);
+                engineSurface.position.z = .025;
+                // Reborde y paredes de la cavidad: aportan profundidad y ocultan el corte.
+                const lining = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, {
+                    depth: .12, bevelEnabled: true, bevelSegments: 2, steps: 1,
+                    bevelSize: .028, bevelThickness: .012
+                }), new THREE.MeshStandardMaterial({ color: 0x101114, roughness: .92 }));
+                lining.position.z = -.12;
+                engineInsert = new THREE.Group();
+                engineInsert.add(lining, engineSurface);
+                engineInsert.rotation.x = -Math.PI / 2;
+                engineInsert.rotation.z = sideAxis === 'z' ? (frontSign < 0 ? Math.PI / 2 : -Math.PI / 9) : (frontSign < 0 ? Math.PI : 0);
+                engineInsert.position.copy(hoodCenter);
+                engineInsert.position.y = bounds.max.y - .055;
+                engineInsert.position[lengthAxis] += frontSign * .08;
+                engineInsert.visible = false;
+                car.add(engineInsert);
+                if (currentRoute === 'cita' && !hoodManuallyControlled && !loginReturn && !document.body.classList.contains('login-open')) setHood(true);
+            }, undefined, error => console.warn('No se pudo cargar la textura del motor', error));
+            updateHoodButton();
+        }
+        if (['register', 'cita', 'contacto', 'vehicles'].includes(currentRoute)) {
+            const target = currentRoute === 'vehicles' ? dashboardPose() : currentRoute === 'contacto' ? rearPose() : currentRoute === 'cita' ? hoodPose() : registrationPose();
+            camera.position.copy(target.position);
+            look.copy(target.look);
+        }
+        // Preparar el primer fotograma antes de descubrir la escena.
+        camera.lookAt(look);
+        renderer.render(scene, camera);
+        host.classList.add('scene-ready');
+        window.finishSceneLoading?.();
+        modelReady(true);
+    }, undefined, error => {
+        console.error('No se pudo cargar el coche', error);
+        window.finishSceneLoading?.();
+        modelReady(false);
+    });
+    function dashboardPose() {
+        car.updateMatrixWorld(true);
+        const lengthAxis = sideAxis === 'x' ? 'z' : 'x';
+        const frontSign = Math.sign(hoodCenter?.[lengthAxis]) || 1;
+        const target = steeringWheel
+            ? car.worldToLocal(new THREE.Box3().setFromObject(steeringWheel).getCenter(new THREE.Vector3()))
+            : new THREE.Vector3(0, 1.4, 0);
+        target[sideAxis] *= .35;
+        const position = target.clone();
+        position[lengthAxis] -= frontSign * 1.45;
+        position.y += .55;
+        target[lengthAxis] += frontSign * .3;
+        return { position: car.localToWorld(position), look: car.localToWorld(target) };
+    }
+    function rearPose() {
+        car.updateMatrixWorld(true);
+        const lengthAxis = sideAxis === 'x' ? 'z' : 'x';
+        const rearSign = -(Math.sign(hoodCenter?.[lengthAxis]) || 1);
+        const outward = new THREE.Vector3();
+        outward[lengthAxis] = rearSign;
+        outward.applyQuaternion(car.quaternion);
+        const center = car.localToWorld(new THREE.Vector3(0, 1, 0));
+        const position = center.clone().addScaledVector(outward, 9);
+        position.y += 2;
+        const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), outward).normalize();
+        const target = center.clone().addScaledVector(right, innerWidth > 800 ? 2.2 : 0);
+        return { position, look: target };
+    }
+    function hoodPose() {
+        car.updateMatrixWorld(true);
+        const center = hoodCenter ? car.localToWorld(hoodCenter.clone()) : new THREE.Box3().setFromObject(hood).getCenter(new THREE.Vector3());
+        const localCenter = car.worldToLocal(center.clone());
+        const lengthAxis = sideAxis === 'x' ? 'z' : 'x';
+        const forward = new THREE.Vector3();
+        forward[lengthAxis] = Math.sign(localCenter[lengthAxis]) || 1;
+        forward.applyQuaternion(car.quaternion);
+        const position = center.clone().addScaledVector(forward, 3.6);
+        position.y += 4.8;
+        return { position, look: center };
+    }
+    function registrationPose(selectedWheel = wheel) {
+        car.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(selectedWheel);
+        const center = box.getCenter(new THREE.Vector3());
+        const localCenter = car.worldToLocal(center.clone());
+        const outward = new THREE.Vector3();
+        outward[sideAxis] = Math.sign(localCenter[sideAxis]) || 1;
+        outward.applyQuaternion(car.quaternion);
+        const position = center.clone().addScaledVector(outward, 3.6);
+        position.y += .5;
+        const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), outward).normalize();
+        const target = center.clone().addScaledVector(right, innerWidth > 800 ? -.65 : 0);
+        return { position, look: target };
+    }
+    function moveCamera(target, rotation, orbit = false) {
+        return new Promise(resolve => {
+            const angleFrom = Math.atan2(camera.position.z, camera.position.x);
+            const angleTo = Math.atan2(target.position.z, target.position.x);
+            const angleDelta = Math.atan2(Math.sin(angleTo - angleFrom), Math.cos(angleTo - angleFrom));
+            flight = {
+                from: camera.position.clone(), to: target.position, lookFrom: look.clone(), lookTo: target.look,
+                orbit, angleFrom, angleDelta,
+                rotationFrom: car.rotation.y, rotationTo: rotation, start: performance.now(), duration: reducedMotion.matches ? 0 : (orbit ? 1900 : 1450), resolve
+            };
+        });
+    }
+    let previousTime = performance.now();
+    function updateHoodButton() {
+        const button = document.getElementById('hood-toggle');
+        if (!button) return;
+        button.disabled = !hoodPivot;
+        button.textContent = hoodOpen ? 'Cerrar capó' : 'Abrir capó';
+        button.setAttribute('aria-pressed', String(hoodOpen));
+    }
+    function setHood(open) {
+        if (!hoodPivot) return;
+        hoodOpen = open;
+        hoodMotion = { from: hoodAngle, to: open ? hoodOpenAngle : 0, start: performance.now(), duration: reducedMotion.matches ? 0 : 1200 };
+        updateHoodButton();
+    }
+    function waitForHoodMotion() {
+        return new Promise(resolve => {
+            const check = () => hoodMotion ? requestAnimationFrame(check) : resolve();
+            check();
+        });
+    }
+    async function closeAppointmentHood() {
+        if (currentRoute !== 'cita') return;
+        hoodManuallyControlled = true;
+        if (!hoodPivot) return;
+        if (hoodOpen || hoodMotion || Math.abs(hoodAngle) > 0) {
+            setHood(false);
+            await waitForHoodMotion();
+        }
+        hoodAngle = 0;
+        hoodPivot.rotation[sideAxis] = 0;
+        if (engineInsert) engineInsert.visible = false;
+    }
+    document.addEventListener('click', event => {
+        if (event.target.closest('#hood-toggle') && currentRoute === 'cita' && !busy) {
+            hoodManuallyControlled = true;
+            setHood(!hoodOpen);
+        }
+    });
+    function animate(time) {
+        requestAnimationFrame(animate);
+        const dt = Math.min((time - previousTime) / 1000, .1);
+        previousTime = time;
+        if (engineInsert) {
+            // Evita que el plano del motor atraviese y parpadee sobre el capó
+            // durante los últimos grados del cierre.
+            const visibilityAngle = hoodOpen ? .22 : .38;
+            engineInsert.visible = Math.abs(hoodAngle) > visibilityAngle;
+        }
+        if (hoodMotion) {
+            const t = hoodMotion.duration ? Math.min((time - hoodMotion.start) / hoodMotion.duration, 1) : 1;
+            const eased = t * t * (3 - 2 * t);
+            hoodAngle = THREE.MathUtils.lerp(hoodMotion.from, hoodMotion.to, eased);
+            hoodPivot.rotation[sideAxis] = hoodAngle;
+            if (t === 1) hoodMotion = null;
+        }
+        if (flight) {
+            const t = flight.duration ? Math.min((time - flight.start) / flight.duration, 1) : 1;
+            const eased = t * t * t * (t * (6 * t - 15) + 10);
+            camera.position.lerpVectors(flight.from, flight.to, eased);
+            if (flight.orbit) {
+                const radiusFrom = Math.hypot(flight.from.x, flight.from.z);
+                const radiusTo = Math.hypot(flight.to.x, flight.to.z);
+                const radius = THREE.MathUtils.lerp(radiusFrom, radiusTo, eased) + Math.sin(Math.PI * eased) * 3;
+                const angle = flight.angleFrom + flight.angleDelta * eased;
+                camera.position.x = Math.cos(angle) * radius;
+                camera.position.z = Math.sin(angle) * radius;
+                camera.position.y += Math.sin(Math.PI * eased) * .8;
+            }
+            look.lerpVectors(flight.lookFrom, flight.lookTo, eased);
+            car.rotation.y = THREE.MathUtils.lerp(flight.rotationFrom, flight.rotationTo, eased);
+            if (t === 1) { const resolve = flight.resolve; flight = null; resolve(); }
+        } else if (currentRoute === 'home' && !busy && !loginReturn && !reducedMotion.matches) {
+            const height = document.documentElement.scrollHeight - innerHeight;
+            const scroll = height > 0 ? scrollY / height : 0;
+            car.rotation.y += (manualRotation + scroll * Math.PI * 2 - car.rotation.y) * (1 - Math.exp(-4 * dt));
+        }
+        camera.lookAt(look);
+        renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+    let dragX = null;
+    window.addEventListener('pointerdown', event => {
+        if (currentRoute === 'home' && !busy && !loginReturn && !event.target.closest('a, button, input, select, .modal')) dragX = event.clientX;
+    });
+    window.addEventListener('pointermove', event => {
+        if (dragX === null || busy || currentRoute !== 'home') return;
+        manualRotation += (event.clientX - dragX) * .008;
+        dragX = event.clientX;
+    });
+    ['pointerup', 'pointercancel', 'blur'].forEach(event => window.addEventListener(event, () => { dragX = null; }));
+    window.addEventListener('resize', () => {
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight);
+    });
+    window.addEventListener('pageshow', () => {
+        document.body.classList.remove('scene-travelling');
+        if (loaded) document.querySelector('.loader')?.classList.add('hide');
+    });
+    async function visit(url, fromHistory = false) {
+        const destination = route(url);
+        if (!destination || new URL(url, location.href).origin !== location.origin) return false;
+        if (destination === currentRoute) return false;
+        if (busy) return true;
+        busy = true;
+        const abort = new AbortController();
+        let timeout;
+        const deadline = new Promise((_, reject) => {
+            timeout = setTimeout(() => { abort.abort(); reject(new Error('Tiempo de carga agotado')); }, 12000);
+        });
+        try {
+            // La vista PHP se prepara mientras la escena actual sigue visible.
+            const [response, available] = await Promise.race([Promise.all([fetch(url, { signal: abort.signal }), ready]), deadline]);
+            if (!response.ok || !available) return false;
+            const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+            if (route(response.url) !== destination) return false;
+            const newContent = html.querySelector('main, .auth-page-container');
+            const newHeader = html.querySelector('header');
+            const oldContent = document.querySelector('main, .auth-page-container');
+            if (!newContent || !newHeader || !oldContent) return false;
+            document.body.classList.add('scene-travelling');
+            document.body.classList.remove('login-scene');
+            loginReturn = null;
+            document.querySelectorAll('.modal').forEach(modal => modal.classList.add('hidden'));
+            document.querySelector('.loader')?.remove();
+            if (currentRoute === 'home') homeRotation = car.rotation.y;
+            if (destination !== 'cita') await closeAppointmentHood();
+            const pose = destination === 'vehicles' ? dashboardPose() : destination === 'contacto' ? rearPose() : destination === 'register' ? registrationPose() : destination === 'cita' ? hoodPose() : { position: homePosition, look: homeLook };
+            await moveCamera(pose, destination === 'home' ? homeRotation : car.rotation.y, ['cita', 'contacto'].includes(destination) || ['cita', 'contacto'].includes(currentRoute));
+            oldContent.replaceWith(newContent);
+            document.querySelector('header').replaceWith(newHeader);
+            document.title = html.title;
+            document.querySelector('meta[name="csrf-token"]').content = html.querySelector('meta[name="csrf-token"]').content;
+            currentRoute = destination;
+            hoodManuallyControlled = false;
+            initializeBookingForm();
+            initializeVehicles();
+            updateHoodButton();
+            if (destination === 'cita' && engineInsert) setHood(true);
+            if (destination === 'home') manualRotation = homeRotation;
+            if (!fromHistory && !queuedHistory) history.pushState(null, '', url);
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            newContent.getBoundingClientRect();
+            document.body.classList.remove('scene-travelling');
+            const heading = newContent.querySelector('h1');
+            heading?.setAttribute('tabindex', '-1');
+            heading?.focus({ preventScroll: true });
+            const hash = new URL(url, location.href).hash;
+            if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+            return true;
+        } finally {
+            clearTimeout(timeout);
+            busy = false;
+            document.body.classList.remove('scene-travelling');
+            if (queuedHistory) {
+                const next = queuedHistory;
+                queuedHistory = null;
+                visit(next, true).catch(() => location.reload());
+            }
+        }
+    }
+    window.immersiveNavigate = visit;
+    window.preparePageExit = async () => {
+        if (currentRoute !== 'cita') return;
+        document.body.classList.add('scene-travelling');
+        await closeAppointmentHood();
+    };
+    window.prepareLoginScene = async () => {
+        if (currentRoute === 'cita') hoodManuallyControlled = true;
+        if (!loaded && !await ready) return;
+        if (busy || loginReturn) return;
+        busy = true;
+        loginReturn = { position: camera.position.clone(), look: look.clone(), rotation: car.rotation.y };
+        document.body.classList.add('scene-travelling');
+        try {
+            await closeAppointmentHood();
+            await moveCamera(registrationPose(frontWheel), car.rotation.y, true);
+            document.body.classList.add('login-scene');
+        } finally {
+            busy = false;
+            document.body.classList.remove('scene-travelling');
+        }
+    };
+    window.restoreLoginScene = async () => {
+        if (!loginReturn || busy) return;
+        busy = true;
+        const target = loginReturn;
+        document.body.classList.add('scene-travelling');
+        document.body.classList.remove('login-scene');
+        try { await moveCamera(target, target.rotation, true); }
+        finally {
+            loginReturn = null;
+            busy = false;
+            document.body.classList.remove('scene-travelling');
+        }
+    };
+    window.addEventListener('popstate', async () => {
+        if (busy) { queuedHistory = location.href; return; }
+        if (route(location.href) === currentRoute) return;
+        try { if (await visit(location.href, true)) return; } catch { }
+        location.reload();
+    });
+}

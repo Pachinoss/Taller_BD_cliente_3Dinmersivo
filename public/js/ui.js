@@ -1,0 +1,185 @@
+(() => {
+    document.body.classList.add('loaded');
+    // Una sola salida del loader: escena renderizada o recuperación si no carga.
+    const loadingWatchdog = setTimeout(() => window.finishSceneLoading(), 12000);
+    window.finishSceneLoading = () => {
+        clearTimeout(loadingWatchdog);
+        document.querySelector('.loader')?.classList.add('hide');
+    };
+    setTimeout(() => document.querySelector('.whatsapp-float')?.classList.add('show'), 2000);
+    const base = '/Taller_BD_cliente/';
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let navigationTimer;
+    let navigating = false;
+    async function navigate(url) {
+        if (navigating) return;
+        navigating = true;
+        try {
+            if (window.immersiveNavigate && await window.immersiveNavigate(url)) {
+                navigating = false;
+                return;
+            }
+        } catch (error) { console.warn('Navegación 3D no disponible', error); }
+        await window.preparePageExit?.();
+        document.body.classList.add('page-leaving');
+        navigationTimer = setTimeout(() => location.assign(url), reducedMotion.matches ? 0 : 430);
+    }
+    document.addEventListener('click', async event => {
+        const link = event.target.closest('a[href]');
+        if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+        const url = new URL(link.href, location.href);
+        if (url.origin !== location.origin || !url.pathname.startsWith(base)) return;
+        if (document.body.classList.contains('login-open')) {
+            event.preventDefault();
+            await window.hideAuth('login');
+            if (url.pathname === location.pathname && url.search === location.search) {
+                if (url.hash) {
+                    history.pushState(null, '', url.href);
+                    document.getElementById(decodeURIComponent(url.hash.slice(1)))?.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+                } else {
+                    window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+                }
+                return;
+            }
+            navigate(url.href);
+            return;
+        }
+        if (url.pathname === location.pathname && url.search === location.search) return;
+        event.preventDefault();
+        navigate(url.href);
+    });
+    window.addEventListener('pageshow', () => {
+        clearTimeout(navigationTimer);
+        navigating = false;
+        document.body.classList.remove('page-leaving');
+    });
+    async function request(route, data, method = data === undefined ? 'GET' : 'POST') {
+        const response = await fetch(base + 'api/' + route, {
+            method,
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content },
+            body: data === undefined ? undefined : JSON.stringify(data)
+        });
+        let result;
+        try { result = await response.json(); }
+        catch { throw new Error('El servidor no ha enviado una respuesta válida. Inténtalo más tarde.'); }
+        if (!response.ok || result.status === 'error') throw new Error(result.message || 'No se pudo completar la solicitud');
+        return result;
+    }
+    window.apiRequest = request;
+    let previousFocus;
+    let openingAuth = false;
+    let authVersion = 0;
+    let openingTask = Promise.resolve();
+    let closingTask = null;
+    window.showAuth = async type => {
+        if (openingAuth || closingTask) return;
+        const modal = document.getElementById(type + '-modal');
+        if (!modal) return;
+        if (!modal.classList.contains('hidden')) return;
+        const version = ++authVersion;
+        previousFocus = document.activeElement;
+        if (type === 'login') document.body.classList.add('login-open');
+        if (type === 'login' && window.prepareLoginScene) {
+            openingAuth = true;
+            try {
+                openingTask = window.prepareLoginScene();
+                await openingTask;
+            }
+            finally { openingAuth = false; }
+        }
+        if (version !== authVersion) return;
+        modal.classList.remove('hidden');
+        modal.querySelector('input, select, button')?.focus();
+        window.dispatchEvent(new CustomEvent('auth-modal', { detail: { type, open: true } }));
+        if (type === 'appointment') {
+            const select = document.getElementById('appointment-vehicle');
+            select.replaceChildren(new Option('Cargando vehículos…', ''));
+            try {
+                const vehicles = await request('vehicles');
+                select.replaceChildren(new Option(vehicles.length ? 'Selecciona un vehículo' : 'No tienes vehículos registrados', ''));
+                vehicles.forEach(vehicle => select.add(new Option([vehicle.marca, vehicle.modelo, vehicle.matricula].filter(Boolean).join(' '), vehicle.id)));
+            } catch (error) {
+                select.replaceChildren(new Option('No se pudieron cargar los vehículos', ''));
+                alert(error.message);
+            }
+        }
+    };
+    window.hideAuth = async type => {
+        ++authVersion;
+        document.getElementById(type + '-modal')?.classList.add('hidden');
+        if (type === 'login') {
+            if (closingTask) return closingTask;
+            closingTask = (async () => {
+                await openingTask;
+                await window.restoreLoginScene?.();
+                document.body.classList.remove('login-open');
+            })();
+            try { await closingTask; } finally { closingTask = null; }
+        }
+        window.dispatchEvent(new CustomEvent('auth-modal', { detail: { type, open: false } }));
+        previousFocus?.focus();
+    };
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && document.body.classList.contains('login-open')) {
+            hideAuth('login');
+            return;
+        }
+        if (event.key === 'Escape') document.querySelectorAll('.modal:not(.hidden)').forEach(modal => hideAuth(modal.id.replace('-modal', '')));
+    });
+    document.addEventListener('click', event => {
+        if (event.target.id === 'login-modal') hideAuth('login');
+        const menu = document.querySelector('.menu');
+        if (event.target.closest('.menu')) {
+            const open = document.querySelector('header').classList.toggle('menu-open');
+            menu.setAttribute('aria-expanded', String(open));
+        } else if (event.target.closest('nav a')) {
+            document.querySelector('header').classList.remove('menu-open');
+            menu?.setAttribute('aria-expanded', 'false');
+        }
+        if (event.target.closest('#register-login')) showAuth('login');
+    });
+    const value = id => document.getElementById(id).value;
+    function bind(id, handler) {
+        document.addEventListener('submit', async event => {
+            if (event.target.id !== id) return;
+            event.preventDefault();
+            const button = event.target.querySelector('button[type="submit"]');
+            if (button.disabled) return;
+            button.disabled = true;
+            try { await handler(); }
+            catch (error) {
+                const errorBox = id === 'register-form' ? document.getElementById('register-error') : null;
+                if (errorBox) {
+                    errorBox.textContent = error.message || 'No se pudo conectar con el servidor';
+                    errorBox.hidden = false;
+                } else {
+                    alert(error.message || 'No se pudo conectar con el servidor');
+                }
+            }
+            finally { button.disabled = false; }
+        });
+    }
+    bind('register-form', async () => {
+        document.getElementById('register-error').hidden = true;
+        const data = { nombre: value('reg-nombre').trim(), telefono: value('reg-telefono').trim(), email: value('reg-email').trim(), password: value('reg-pass'), pass_conf: value('reg-pass-conf') };
+        if (data.password !== data.pass_conf) throw new Error('Las contraseñas no coinciden');
+        await request('register', data);
+        document.getElementById('register-fields').hidden = true;
+        document.getElementById('register-welcome').textContent = `Te damos la bienvenida, ${data.nombre}.`;
+        document.getElementById('login-email').value = data.email;
+        document.getElementById('register-form').reset();
+        const success = document.getElementById('register-success');
+        success.hidden = false;
+        success.focus();
+    });
+    bind('login-form', async () => {
+        await request('login', { email: value('login-email').trim(), password: value('login-pass') });
+        navigate(base + 'vehicles');
+    });
+    document.addEventListener('click', async event => {
+        if (!event.target.closest('#logout-button')) return;
+        try { await request('logout', {}); location.reload(); }
+        catch (error) { alert(error.message); }
+    });
+})();

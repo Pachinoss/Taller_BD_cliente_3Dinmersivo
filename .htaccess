@@ -2,9 +2,13 @@
 RewriteEngine On
 RewriteBase /Taller_BD_cliente/
 
-# No redirigir archivos reales (CSS, JS, imágenes, etc.)
+# Mantener configuración, código interno y pruebas fuera del acceso web.
+RewriteRule (^|/)\. - [F,L]
+RewriteRule ^(?:app|config|tests)(?:/|$) - [F,L,NC]
+
+# No redirigir archivos reales (CSS, JS, imágenes, etc. dentro de public/)
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 
-# Redirigir todo lo demás a index.php
-RewriteRule ^(.*)$ public/index.php [QSA,L]
+# Redirigir todo lo demás a index.php en la raíz
+RewriteRule ^(.*)$ index.php [QSA,L]

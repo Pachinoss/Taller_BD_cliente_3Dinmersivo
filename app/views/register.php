@@ -1,0 +1,52 @@
+  <div class="auth-page-container">
+    <div class="auth-card">
+      <div id="register-fields">
+      <h1>Crear Cuenta</h1>
+      <p>Regístrate para gestionar tus vehículos y citas en nuestro taller.</p>
+      
+      <form id="register-form">
+        <p id="register-error" class="form-error" role="alert" hidden></p>
+        <div>
+          <label for="reg-nombre">Nombre:</label>
+          <input type="text" id="reg-nombre" maxlength="100" autocomplete="name" placeholder="Tu nombre completo" required>
+        </div>
+        
+        <div>
+          <label for="reg-telefono">Teléfono:</label>
+          <input type="tel" id="reg-telefono" maxlength="20" autocomplete="tel" placeholder="Tu número de teléfono" required>
+        </div>
+
+        <div>
+          <label for="reg-email">Email:</label>
+          <input type="email" id="reg-email" maxlength="100" autocomplete="email" placeholder="correo@ejemplo.com" required>
+        </div>
+
+        <div>
+          <label for="reg-pass">Contraseña (mínimo 8 caracteres):</label>
+          <input type="password" id="reg-pass" minlength="8" autocomplete="new-password" placeholder="••••••••" required>
+        </div>
+
+        <div>
+          <label for="reg-pass-conf">Repetir Contraseña:</label>
+          <input type="password" id="reg-pass-conf" minlength="8" autocomplete="new-password" placeholder="••••••••" required>
+        </div>
+        
+        <button type="submit" class="btn primary" style="width: 100%; margin-top: 10px; padding: 16px;">Registrarse</button>
+      </form>
+      </div>
+      <section id="register-success" class="registration-success" aria-labelledby="register-success-title" tabindex="-1" hidden>
+        <div class="success-emblem" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+        </div>
+        <span class="kicker">Motor Performance · Tu cuenta</span>
+        <h2 id="register-success-title">Registro exitoso</h2>
+        <p id="register-welcome"></p>
+        <p>Tu cuenta está lista. Inicia sesión para gestionar tus vehículos y solicitar tu próxima cita.</p>
+        <button type="button" id="register-login" class="btn primary">Iniciar sesión</button>
+      </section>
+      
+      <div style="text-align: center; margin-top: 20px;">
+        <a href="/Taller_BD_cliente/" class="btn" style="display: inline-block; font-size: 11px; padding: 10px 20px;">← Volver al Inicio</a>
+      </div>
+    </div>
+  </div>

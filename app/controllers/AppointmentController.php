@@ -1,0 +1,40 @@
+<?php
+class AppointmentController {
+    public function create() {
+        $data = AuthController::input();
+        if ($data === null) return;
+        $date = is_string($data['fecha'] ?? null) ? DateTimeImmutable::createFromFormat('!Y-m-d', $data['fecha']) : false;
+        $time = $data['hora'] ?? null;
+        $vehicle = filter_var($data['vehiculo_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (!$date || $date->format('Y-m-d') !== $data['fecha'] || !is_string($time) || !preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/', $time) || !$vehicle || !AppointmentService::accepts($data['servicio'] ?? null)) {
+            AuthController::reply('Selecciona vehículo, fecha, hora y servicio válidos', 422);
+            return;
+        }
+        if (new DateTimeImmutable($data['fecha'] . ' ' . $time) <= new DateTimeImmutable()) {
+            AuthController::reply('Selecciona una fecha y hora futuras', 422);
+            return;
+        }
+        $description = $data['descripcion'] ?? '';
+        if (!is_string($description) || mb_strlen($description) > 2000 || ($data['servicio'] === 'otro' && trim($description) === '')) {
+            AuthController::reply('Describe el problema (máximo 2000 caracteres)', 422);
+            return;
+        }
+        $latitude = $data['latitud'] ?? null;
+        $longitude = $data['longitud'] ?? null;
+        if ($latitude !== null || $longitude !== null) {
+            if (!is_numeric($latitude) || !is_numeric($longitude) || !is_finite((float) $latitude) || !is_finite((float) $longitude) || abs((float) $latitude) > 90 || abs((float) $longitude) > 180) {
+                AuthController::reply('Ubicación inválida. Quita la ubicación o vuelve a solicitarla.', 422);
+                return;
+            }
+            $latitude = (float) $latitude;
+            $longitude = (float) $longitude;
+        }
+        $db = (new Database())->getConnection();
+        if (!(new Vehicle($db))->findOwned($vehicle, $_SESSION['user_id'])) {
+            AuthController::reply('Selecciona uno de tus vehículos', 403);
+            return;
+        }
+        (new Appointment($db))->create($_SESSION['user_id'], $vehicle, $data['fecha'] . ' ' . $time . ':00', $data['servicio'], trim($description), $latitude, $longitude);
+        AuthController::reply('Solicitud enviada. El taller debe confirmar la cita.', 201);
+    }
+}

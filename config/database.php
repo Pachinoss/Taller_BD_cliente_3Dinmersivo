@@ -1,30 +1,14 @@
 <?php
-// Cargar variables de entorno (simulado de forma sencilla)
-$env = parse_ini_file(__DIR__ . '/../.env');
-
 class Database {
-    private $host;
-    private $db_name;
-    private $username;
-    private $password;
-    public $conn;
-
-    public function __construct() {
-        $env = parse_ini_file(__DIR__ . '/../.env');
-        $this->host = $env['DB_HOST'];
-        $this->db_name = $env['DB_NAME'];
-        $this->username = $env['DB_USER'];
-        $this->password = $env['DB_PASS'];
-    }
-
     public function getConnection() {
-        $this->conn = null;
-        try {
-            $this->conn = new PDO("mysql:host=" . $this->host . ";dbname=" . $this->db_name, $this->username, $this->password);
-            $this->conn->exec("set names utf8");
-        } catch(PDOException $exception) {
-            echo "Error de conexión: " . $exception->getMessage();
+        $env = @parse_ini_file(__DIR__ . '/../.env');
+        if (!$env || !isset($env['DB_HOST'], $env['DB_NAME'], $env['DB_USER'], $env['DB_PASS'])) {
+            throw new RuntimeException('Configuración de base de datos incompleta');
         }
-        return $this->conn;
+        return new PDO(
+            "mysql:host={$env['DB_HOST']};dbname={$env['DB_NAME']};charset=utf8mb4",
+            $env['DB_USER'], $env['DB_PASS'],
+            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false]
+        );
     }
 }
