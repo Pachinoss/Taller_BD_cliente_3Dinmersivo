@@ -30,4 +30,9 @@ class User {
             'password' => $passwordHash
         ]);
     }
+
+    public function updateProfile($id, $nombre, $telefono, $email) {
+        $stmt = $this->conn->prepare('UPDATE usuarios SET nombre = :nombre, telefono = :telefono, email = :email WHERE id = :id');
+        return $stmt->execute(['id' => $id, 'nombre' => $nombre, 'telefono' => $telefono, 'email' => $email]);
+    }
 }

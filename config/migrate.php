@@ -14,7 +14,7 @@ if (!in_array('servicio', $columns, true)) {
     echo "El esquema ya está actualizado.\n";
 }
 
-foreach (['descripcion' => 'TEXT NULL', 'latitud' => 'DECIMAL(10,7) NULL', 'longitud' => 'DECIMAL(10,7) NULL'] as $column => $type) {
+foreach (['descripcion' => 'TEXT NULL', 'latitud' => 'DECIMAL(10,7) NULL', 'longitud' => 'DECIMAL(10,7) NULL', 'recordatorio_enviado' => 'TINYINT(1) NOT NULL DEFAULT 0'] as $column => $type) {
     if (!in_array($column, $columns, true)) {
         $db->exec('ALTER TABLE citas ADD COLUMN ' . $column . ' ' . $type);
         echo "Columna $column añadida a citas.\n";

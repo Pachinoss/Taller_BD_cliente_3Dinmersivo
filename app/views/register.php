@@ -41,8 +41,8 @@
         <span class="kicker">Motor Performance · Tu cuenta</span>
         <h2 id="register-success-title">Registro exitoso</h2>
         <p id="register-welcome"></p>
-        <p>Tu cuenta está lista. Inicia sesión para gestionar tus vehículos y solicitar tu próxima cita.</p>
-        <button type="button" id="register-login" class="btn primary">Iniciar sesión</button>
+        <p>Tu cuenta está lista. Añade tu vehículo para que el taller pueda identificarlo fácilmente cuando solicites una cita.</p>
+        <button type="button" id="register-login" class="btn primary">Iniciar sesión y añadir vehículo</button>
       </section>
       
       <div style="text-align: center; margin-top: 20px;">

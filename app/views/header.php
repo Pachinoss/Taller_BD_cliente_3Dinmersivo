@@ -4,7 +4,9 @@
   <meta charset="utf-8">
   <meta name="csrf-token" content="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES) ?>">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Motor Performance: mantenimiento, diagnóstico y reparación de vehículos con cita online.">
   <title><?php echo $pageTitle ?? 'Motor Performance | Experiencia 3D'; ?></title>
+  <link rel="icon" type="image/png" href="/Taller_BD_cliente/img/Logo.png">
   <link rel="stylesheet" href="/Taller_BD_cliente/public/css/style.css">
   <script type="importmap">
     {
@@ -32,10 +34,10 @@
 
   <div id="stage" aria-hidden="true"></div><div class="grain"></div>
   <header>
-    <a class="brand" href="/Taller_BD_cliente/"><img class="brand-logo" src="/Taller_BD_cliente/img/logo.png" alt="" width="44" height="44"><span class="brand-wordmark">MOTOR <span>PERFORMANCE</span></span></a>
+    <a class="brand" href="/Taller_BD_cliente/"><img class="brand-logo" src="/Taller_BD_cliente/img/Logo.png" alt="" width="44" height="44"><span class="brand-wordmark">MOTOR <span>PERFORMANCE</span></span></a>
     <div class="header-actions">
     <nav id="nav">
-        <?php if (!in_array($action ?? 'home', ['register', 'vehicles'], true)): ?>
+        <?php if (!in_array($action ?? 'home', ['register', 'vehicles', 'admin'], true)): ?>
         <a href="/Taller_BD_cliente/#inicio">Inicio</a>
         <a href="/Taller_BD_cliente/#servicios">Servicios</a>
         <a href="/Taller_BD_cliente/contacto">Contacto</a>
@@ -55,11 +57,19 @@
           </span>
           <span class="account-arrow" aria-hidden="true">›</span>
         </a>
+        <?php elseif (!empty($_SESSION['is_admin'])): ?>
+        <a class="user-identity user-account-link" href="/Taller_BD_cliente/admin" title="Abrir administración">
+          <span class="user-avatar" aria-hidden="true">AD</span>
+          <span class="user-details"><span class="user-caption">Administración</span><strong class="user-name">Panel del taller</strong></span>
+          <span class="account-arrow" aria-hidden="true">›</span>
+        </a>
         <?php endif; ?>
     </nav>
     <div class="auth-buttons">
         <?php if (!empty($_SESSION['user_id'])): ?>
         <a class="btn primary" href="/Taller_BD_cliente/cita">Pedir cita</a>
+        <button class="btn" id="logout-button">Cerrar sesión</button>
+        <?php elseif (!empty($_SESSION['is_admin'])): ?>
         <button class="btn" id="logout-button">Cerrar sesión</button>
         <?php else: ?>
         <button class="btn" onclick="showAuth('login')">Iniciar Sesión</button>

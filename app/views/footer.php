@@ -1,4 +1,78 @@
-  <footer><span>© 2026 Motor Performance</span><span>Precisión · Potencia · Control</span></footer>
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="/Taller_BD_cliente/" aria-label="Ir al inicio de JADRIAN Motor Performance">
+          <img src="/Taller_BD_cliente/img/Logo.png" alt="JADRIAN Motor Performance">
+        </a>
+        <p>Diagnóstico, mantenimiento y reparación de vehículos con atención personalizada.</p>
+      </div>
+
+      <section class="footer-block" aria-labelledby="footer-account-title">
+        <h2 id="footer-account-title">Mi cuenta</h2>
+        <?php if (!empty($_SESSION['is_admin'])): ?>
+          <p><strong>Sesión de administración</strong></p>
+          <a class="footer-account-button" href="/Taller_BD_cliente/admin">Abrir panel</a>
+        <?php elseif (!empty($_SESSION['user_id'])): ?>
+          <p><strong>Hola, <?= htmlspecialchars($_SESSION['user_name'] ?? 'Cliente', ENT_QUOTES) ?></strong></p>
+          <a class="footer-account-button" href="/Taller_BD_cliente/vehicles">Abrir mi panel</a>
+        <?php else: ?>
+          <p>Accede a tu área de cliente o a la administración del taller.</p>
+          <button type="button" class="footer-account-button" onclick="showAuth('footer-login')">Iniciar sesión</button>
+          <a class="footer-register-link" href="/Taller_BD_cliente/register">Crear una cuenta</a>
+        <?php endif; ?>
+      </section>
+
+      <section class="footer-block" aria-labelledby="footer-contact-title">
+        <h2 id="footer-contact-title">Contacto</h2>
+        <address>
+          Avenida Fuenlabrada 34<br>
+          Nave 33<br>
+          Moraleja de Enmedio, Madrid
+        </address>
+        <a class="footer-email" href="mailto:motorperformancemp@icloud.com">motorperformancemp@icloud.com</a>
+      </section>
+
+      <nav class="footer-block footer-legal" aria-labelledby="footer-legal-title">
+        <h2 id="footer-legal-title">Legal y privacidad</h2>
+        <a href="/Taller_BD_cliente/privacidad">Política de privacidad</a>
+        <a href="/Taller_BD_cliente/cookies">Política de cookies</a>
+        <a href="/Taller_BD_cliente/proteccion-datos">Protección de datos</a>
+        <a href="/Taller_BD_cliente/terminos">Términos y condiciones de venta</a>
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-social" aria-label="Redes sociales">
+        <a href="https://www.tiktok.com/@jadrian.naranjo?_r=1&amp;_t=ZG-99jRZP0gzI0" target="_blank" rel="noopener noreferrer" aria-label="TikTok de JADRIAN Motor Performance">
+          <img src="/Taller_BD_cliente/img/tiktok.svg" alt="" width="22" height="22">
+        </a>
+        <a href="https://www.facebook.com/jaimeadrian.naranjoanchundia?mibextid=wwXIfr&amp;rdid=F7rGKXcGgauQhk0g&amp;share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1FrKjZKbfG%2F%3Fmibextid%3DwwXIfr#" target="_blank" rel="noopener noreferrer" aria-label="Facebook de JADRIAN Motor Performance">
+          <img src="/Taller_BD_cliente/img/facebook.svg" alt="" width="22" height="22">
+        </a>
+        <a href="https://www.instagram.com/jadrian.motor?stkn=MTRwZjQ1anlvcXBiMQ%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" aria-label="Instagram de JADRIAN Motor Performance">
+          <img src="/Taller_BD_cliente/img/instagram.svg" alt="" width="22" height="22">
+        </a>
+      </div>
+      <p>© 2026 JADRIAN MOTOR PERFORMANCE</p>
+      <p>Precisión · Potencia · Control</p>
+    </div>
+  </footer>
+  <div id="footer-login-modal" class="modal hidden">
+    <div class="modal-content footer-login-card">
+      <button class="close-btn" aria-label="Cerrar" onclick="hideAuth('footer-login')">×</button>
+      <form id="footer-login-form" class="auth-form">
+        <span class="kicker">Mi cuenta</span>
+        <h2>Iniciar sesión</h2>
+        <p>Clientes registrados y acceso privado del taller.</p>
+        <label for="footer-login-user">Correo o usuario</label>
+        <input type="text" id="footer-login-user" autocomplete="username" placeholder="correo@ejemplo.com o usuario" required>
+        <label for="footer-login-pass">Contraseña</label>
+        <input type="password" id="footer-login-pass" autocomplete="current-password" placeholder="Contraseña" required>
+        <button type="submit" class="btn primary">Entrar</button>
+      </form>
+    </div>
+  </div>
+  <div id="app-toast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
   <!-- Botón flotante de WhatsApp -->
   <a href="https://wa.me/34613987304?text=Hola,%20me%20gustar%C3%ADa%20pedir%20informaci%C3%B3n%20o%20cita%20para%20el%20taller." target="_blank" class="whatsapp-float" aria-label="Contacto por WhatsApp">

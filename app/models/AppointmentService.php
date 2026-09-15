@@ -30,4 +30,13 @@ class AppointmentService {
     public static function accepts($service): bool {
         return is_string($service) && array_key_exists($service, self::options());
     }
+
+    public static function groups(): array {
+        return [
+            'Mantenimiento y motor' => ['mantenimiento', 'motor', 'correas', 'fap', 'scr', 'egr', 'embrague', 'reparacion'],
+            'Seguridad y rodaje' => ['frenos', 'neumaticos', 'suspension', 'iluminacion', 'escobillas', 'bateria'],
+            'Tecnología y confort' => ['diagnostico', 'climatizacion', 'multimedia', 'reprogramacion'],
+            'ITV y otros servicios' => ['pre_itv', 'itv', 'matriculas', 'otro'],
+        ];
+    }
 }

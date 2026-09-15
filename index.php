@@ -72,6 +72,38 @@ switch ($action) {
         include __DIR__ . '/app/views/footer.php';
         break;
 
+    case 'privacidad':
+    case 'cookies':
+    case 'proteccion-datos':
+    case 'terminos':
+        $legalTitles = [
+            'privacidad' => 'Política de privacidad',
+            'cookies' => 'Política de cookies',
+            'proteccion-datos' => 'Protección de datos',
+            'terminos' => 'Términos y condiciones'
+        ];
+        $legalPage = $action;
+        $pageTitle = $legalTitles[$action] . ' | JADRIAN Motor Performance';
+        $pageScript = 'legal.js';
+        include __DIR__ . '/app/views/header.php';
+        include __DIR__ . '/app/views/legal.php';
+        include __DIR__ . '/app/views/footer.php';
+        break;
+
+    case 'admin':
+        if (empty($_SESSION['is_admin'])) {
+            header('Location: ' . $base_path);
+            break;
+        }
+        header('Cache-Control: no-store');
+        $pageTitle = 'Panel de administración | Motor Performance';
+        $pageScript = 'admin.js';
+        $adminAppointments = (new Appointment((new Database())->getConnection()))->forAdmin();
+        include __DIR__ . '/app/views/header.php';
+        include __DIR__ . '/app/views/admin.php';
+        include __DIR__ . '/app/views/footer.php';
+        break;
+
     case 'vehicles':
         if (empty($_SESSION['user_id'])) {
             header('Location: ' . $base_path);
@@ -79,8 +111,10 @@ switch ($action) {
         }
         $pageTitle = 'Mis vehículos | Motor Performance';
         $pageScript = 'dashboard.js';
-        $dashboardUser = (new User((new Database())->getConnection()))->findById($_SESSION['user_id']);
+        $dashboardDb = (new Database())->getConnection();
+        $dashboardUser = (new User($dashboardDb))->findById($_SESSION['user_id']);
         $showWelcome = !empty($_SESSION['just_logged_in']);
+        $suggestVehicle = !(new Vehicle($dashboardDb))->hasAny($_SESSION['user_id']) && empty($_SESSION['vehicle_prompt_dismissed']);
         unset($_SESSION['just_logged_in']);
         include __DIR__ . '/app/views/header.php';
         include __DIR__ . '/app/views/vehicles.php';
@@ -92,7 +126,7 @@ switch ($action) {
         header('Cache-Control: no-store');
         try {
             $subaction = $parts[1] ?? '';
-            $routes = ['vehicles' => 'GET, POST, PUT, DELETE', 'register' => 'POST', 'login' => 'POST', 'logout' => 'POST', 'appointments' => 'POST'];
+            $routes = ['vehicles' => 'GET, POST, PUT, DELETE', 'profile' => 'GET, PUT', 'register' => 'POST', 'login' => 'POST', 'adminLogin' => 'POST', 'dismissVehiclePrompt' => 'POST', 'logout' => 'POST', 'appointments' => 'GET, POST', 'adminAppointments' => 'PUT'];
             if (!isset($routes[$subaction]) || count($parts) !== 2) {
                 http_response_code(404);
                 echo json_encode(['status' => 'error', 'message' => 'Ruta no encontrada']);
@@ -109,16 +143,26 @@ switch ($action) {
                 echo json_encode(['status' => 'error', 'message' => 'Recarga la página e inténtalo de nuevo']);
                 break;
             }
-            if (in_array($subaction, ['vehicles', 'appointments'], true) && empty($_SESSION['user_id'])) {
+            if (in_array($subaction, ['vehicles', 'appointments', 'profile', 'dismissVehiclePrompt'], true) && empty($_SESSION['user_id'])) {
                 http_response_code(401);
                 echo json_encode(['status' => 'error', 'message' => 'Inicia sesión para continuar']);
+                break;
+            }
+            if ($subaction === 'adminAppointments' && empty($_SESSION['is_admin'])) {
+                http_response_code(403);
+                echo json_encode(['status' => 'error', 'message' => 'Acceso reservado a la administración']);
                 break;
             }
             if ($subaction === 'vehicles') {
                 $method = ['GET' => 'index', 'POST' => 'create', 'PUT' => 'update', 'DELETE' => 'delete'][$_SERVER['REQUEST_METHOD']];
                 (new VehicleController())->$method();
             } elseif ($subaction === 'appointments') {
-                (new AppointmentController())->create();
+                $method = $_SERVER['REQUEST_METHOD'] === 'GET' ? 'index' : 'create';
+                (new AppointmentController())->$method();
+            } elseif ($subaction === 'adminAppointments') {
+                (new AppointmentController())->cancel();
+            } elseif ($subaction === 'profile') {
+                (new AuthController())->profile();
             } else {
                 (new AuthController())->$subaction();
             }

@@ -8,8 +8,11 @@
       <section class="booking-section">
         <div class="booking-heading"><span>01</span><h2>¿Qué le pasa a tu coche?</h2></div>
         <fieldset class="problem-grid"><legend class="sr-only">Selecciona el problema</legend>
-        <?php foreach (AppointmentService::options() as $key => [$label, $description]): ?>
-          <label class="problem-option"><input type="radio" name="servicio" value="<?= $key ?>" required><span><strong><?= $label ?></strong><small><?= $description ?></small></span></label>
+        <?php $options = AppointmentService::options(); foreach (AppointmentService::groups() as $group => $keys): ?>
+          <div class="problem-group"><h3><?= htmlspecialchars($group) ?></h3><div class="problem-group-options">
+          <?php foreach ($keys as $key): [$label, $description] = $options[$key]; ?>
+            <label class="problem-option"><input type="radio" name="servicio" value="<?= $key ?>" required><span><strong><?= $label ?></strong><small><?= $description ?></small></span></label>
+          <?php endforeach; ?></div></div>
         <?php endforeach; ?>
         </fieldset>
         <label for="booking-description" id="description-label">Cuéntanos más (opcional)</label>

@@ -67,6 +67,16 @@
         return result;
     }
     window.apiRequest = request;
+    let toastTimer;
+    window.showToast = (message, error = false) => {
+        const toast = document.getElementById('app-toast');
+        if (!toast) return;
+        clearTimeout(toastTimer);
+        toast.textContent = message;
+        toast.classList.toggle('error', error);
+        toast.hidden = false;
+        toastTimer = setTimeout(() => { toast.hidden = true; }, 4500);
+    };
     let previousFocus;
     let openingAuth = false;
     let authVersion = 0;
@@ -101,7 +111,7 @@
                 vehicles.forEach(vehicle => select.add(new Option([vehicle.marca, vehicle.modelo, vehicle.matricula].filter(Boolean).join(' '), vehicle.id)));
             } catch (error) {
                 select.replaceChildren(new Option('No se pudieron cargar los vehículos', ''));
-                alert(error.message);
+                window.showToast(error.message, true);
             }
         }
     };
@@ -129,6 +139,7 @@
     });
     document.addEventListener('click', event => {
         if (event.target.id === 'login-modal') hideAuth('login');
+        if (event.target.id === 'footer-login-modal') hideAuth('footer-login');
         const menu = document.querySelector('.menu');
         if (event.target.closest('.menu')) {
             const open = document.querySelector('header').classList.toggle('menu-open');
@@ -154,7 +165,7 @@
                     errorBox.textContent = error.message || 'No se pudo conectar con el servidor';
                     errorBox.hidden = false;
                 } else {
-                    alert(error.message || 'No se pudo conectar con el servidor');
+                    window.showToast(error.message || 'No se pudo conectar con el servidor', true);
                 }
             }
             finally { button.disabled = false; }
@@ -177,9 +188,20 @@
         await request('login', { email: value('login-email').trim(), password: value('login-pass') });
         navigate(base + 'vehicles');
     });
+    bind('footer-login-form', async () => {
+        const username = value('footer-login-user').trim();
+        const password = value('footer-login-pass');
+        if (username === 'admin') {
+            await request('adminLogin', { username, password });
+            navigate(base + 'admin');
+            return;
+        }
+        await request('login', { email: username, password });
+        navigate(base + 'vehicles');
+    });
     document.addEventListener('click', async event => {
         if (!event.target.closest('#logout-button')) return;
         try { await request('logout', {}); location.reload(); }
-        catch (error) { alert(error.message); }
+        catch (error) { window.showToast(error.message, true); }
     });
 })();

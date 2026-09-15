@@ -6,6 +6,60 @@ const message = document.getElementById('vehicle-message');
 const addPanel = document.getElementById('add-vehicle-panel');
 const garagePanel = document.getElementById('garage-panel');
 const field = name => document.getElementById('vehicle-' + name);
+async function loadAppointments() {
+    const list = document.getElementById('user-appointment-list');
+    if (!list) return;
+    const appointments = await window.apiRequest('appointments');
+    list.replaceChildren();
+    const futurePending = appointments.filter(appointment => appointment.estado === 'pendiente' && new Date(appointment.fecha_cita.replace(' ', 'T')) >= new Date()).length;
+    document.getElementById('appointment-count').textContent = futurePending
+        ? `${futurePending} ${futurePending === 1 ? 'cita próxima' : 'citas próximas'}`
+        : 'No tienes citas próximas';
+    if (!appointments.length) {
+        const empty = document.createElement('div');
+        empty.className = 'user-appointment-empty';
+        const text = document.createElement('p');
+        text.textContent = 'Aún no has solicitado ninguna cita.';
+        const link = document.createElement('a');
+        link.className = 'btn primary';
+        link.href = '/Taller_BD_cliente/cita';
+        link.textContent = 'Pedir cita';
+        empty.append(text, link);
+        list.append(empty);
+        return;
+    }
+    appointments.forEach(appointment => {
+        const card = document.createElement('article');
+        card.className = `user-appointment-card status-${appointment.estado === 'cancelada' ? 'cancelada' : 'pendiente'}`;
+        const heading = document.createElement('div');
+        heading.className = 'user-appointment-heading';
+        const title = document.createElement('strong');
+        title.textContent = appointment.servicio_nombre;
+        const status = document.createElement('span');
+        status.className = 'appointment-status';
+        status.textContent = appointment.estado === 'cancelada' ? 'Cancelada' : 'Pendiente';
+        heading.append(title, status);
+        const date = new Date(appointment.fecha_cita.replace(' ', 'T'));
+        const when = document.createElement('time');
+        when.dateTime = appointment.fecha_cita;
+        when.textContent = Number.isNaN(date.getTime()) ? appointment.fecha_cita : new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeStyle: 'short' }).format(date);
+        const vehicle = document.createElement('p');
+        vehicle.textContent = `${appointment.marca} ${appointment.modelo} · ${appointment.matricula}`;
+        card.append(heading, when, vehicle);
+        if (appointment.descripcion) {
+            const description = document.createElement('p');
+            description.className = 'user-appointment-description';
+            description.textContent = appointment.descripcion;
+            card.append(description);
+        }
+        if (appointment.estado === 'pendiente' && date >= new Date()) {
+            const reminder = document.createElement('small');
+            reminder.textContent = 'Te enviaremos un recordatorio por correo el día anterior.';
+            card.append(reminder);
+        }
+        list.append(card);
+    });
+}
 async function loadVehicles() {
     const vehicles = await window.apiRequest('vehicles');
     const list = document.getElementById('vehicle-list');
@@ -68,10 +122,15 @@ form.addEventListener('submit', async event => {
         const result = await window.apiRequest('vehicles', data, data.id ? 'PUT' : 'POST');
         message.textContent = result.message;
         form.reset();
+        document.getElementById('vehicle-suggestion')?.remove();
         await loadVehicles();
         garagePanel.open = true;
     } catch (error) { message.textContent = error.message; }
     finally { button.disabled = false; }
 });
 loadVehicles().catch(error => { message.textContent = error.message; });
+loadAppointments().catch(error => {
+    const list = document.getElementById('user-appointment-list');
+    if (list) list.textContent = error.message;
+});
 }

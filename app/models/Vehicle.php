@@ -20,6 +20,12 @@ class Vehicle {
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+    public function hasAny($userId): bool {
+        $stmt = $this->conn->prepare('SELECT 1 FROM vehiculos WHERE usuario_id = ? LIMIT 1');
+        $stmt->execute([$userId]);
+        return (bool) $stmt->fetchColumn();
+    }
+
     public function create($userId, $data) {
         $stmt = $this->conn->prepare('INSERT INTO vehiculos (usuario_id, marca, modelo, matricula, km_actual) VALUES (?, ?, ?, ?, ?)');
         $stmt->execute([$userId, $data['marca'], $data['modelo'], $data['matricula'], $data['km_actual']]);

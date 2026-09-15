@@ -6,7 +6,7 @@
   </section>
   <section class="contact-card">
     <div class="booking-heading"><span>01</span><h2>Datos de contacto</h2></div>
-    <form action="https://api.web3forms.com/submit" method="POST" class="contact-form">
+    <form id="contact-form" action="https://api.web3forms.com/submit" method="POST" class="contact-form">
       <input type="hidden" name="access_key" value="2f6e93df-c573-4764-9783-0d0e8e8baa0f">
       <input type="hidden" name="from_name" value="Motor Performance - Formulario web">
       <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
@@ -25,6 +25,7 @@
       <label for="contact-message">Tu mensaje</label>
       <textarea id="contact-message" name="message" maxlength="3000" rows="7" required></textarea>
       <button type="submit" class="btn primary">Enviar mensaje</button>
+      <p id="contact-status" class="form-error" role="status" hidden></p>
     </form>
   </section>
 </main>

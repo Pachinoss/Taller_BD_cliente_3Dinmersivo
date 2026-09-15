@@ -1,5 +1,15 @@
 <?php
 class AppointmentController {
+    public function index() {
+        $appointments = (new Appointment((new Database())->getConnection()))->forUser((int) $_SESSION['user_id']);
+        $services = AppointmentService::options();
+        foreach ($appointments as &$appointment) {
+            $appointment['servicio_nombre'] = $services[$appointment['servicio']][0] ?? 'Servicio del taller';
+        }
+        unset($appointment);
+        echo json_encode($appointments);
+    }
+
     public function create() {
         $data = AuthController::input();
         if ($data === null) return;
@@ -36,5 +46,20 @@ class AppointmentController {
         }
         (new Appointment($db))->create($_SESSION['user_id'], $vehicle, $data['fecha'] . ' ' . $time . ':00', $data['servicio'], trim($description), $latitude, $longitude);
         AuthController::reply('Solicitud enviada. El taller debe confirmar la cita.', 201);
+    }
+
+    public function cancel() {
+        $data = AuthController::input();
+        if ($data === null) return;
+        $id = filter_var($data['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (!$id) {
+            AuthController::reply('Selecciona una cita válida', 422);
+            return;
+        }
+        $cancelled = (new Appointment((new Database())->getConnection()))->cancelByAdmin((int) $id);
+        AuthController::reply(
+            $cancelled ? 'Cita cancelada correctamente' : 'La cita ya no está pendiente o no existe',
+            $cancelled ? 200 : 409
+        );
     }
 }

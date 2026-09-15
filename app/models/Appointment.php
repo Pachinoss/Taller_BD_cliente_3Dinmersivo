@@ -10,4 +10,55 @@ class Appointment {
         $stmt = $this->conn->prepare("INSERT INTO citas (usuario_id, vehiculo_id, fecha_cita, servicio, descripcion, latitud, longitud, estado) VALUES (?, ?, ?, ?, ?, ?, ?, 'pendiente')");
         $stmt->execute([$userId, $vehicleId, $dateTime, $service, $description, $latitude, $longitude]);
     }
+
+    public function forAdmin(): array {
+        $stmt = $this->conn->query(
+            'SELECT c.id, c.fecha_cita, c.servicio, c.descripcion, c.latitud, c.longitud, c.estado,
+                    u.nombre, u.telefono, u.email,
+                    v.marca, v.modelo, v.matricula, v.km_actual
+             FROM citas c
+             INNER JOIN usuarios u ON u.id = c.usuario_id
+             INNER JOIN vehiculos v ON v.id = c.vehiculo_id AND v.usuario_id = u.id
+             ORDER BY c.fecha_cita ASC, c.id DESC'
+        );
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function forUser(int $userId): array {
+        $stmt = $this->conn->prepare(
+            'SELECT c.id, c.fecha_cita, c.servicio, c.descripcion, c.estado,
+                    v.marca, v.modelo, v.matricula, v.km_actual
+             FROM citas c
+             INNER JOIN vehiculos v ON v.id = c.vehiculo_id AND v.usuario_id = c.usuario_id
+             WHERE c.usuario_id = ?
+             ORDER BY c.fecha_cita DESC, c.id DESC'
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function cancelByAdmin(int $id): bool {
+        $stmt = $this->conn->prepare("UPDATE citas SET estado = 'cancelada' WHERE id = ? AND estado = 'pendiente'");
+        $stmt->execute([$id]);
+        return $stmt->rowCount() === 1;
+    }
+
+    public function dueForReminder(string $start, string $end): array {
+        $stmt = $this->conn->prepare(
+            "SELECT c.id, c.fecha_cita, c.servicio, u.nombre, u.email, v.marca, v.modelo, v.matricula
+             FROM citas c
+             INNER JOIN usuarios u ON u.id = c.usuario_id
+             INNER JOIN vehiculos v ON v.id = c.vehiculo_id AND v.usuario_id = u.id
+             WHERE c.estado = 'pendiente' AND c.recordatorio_enviado = 0
+               AND c.fecha_cita >= ? AND c.fecha_cita < ?
+             ORDER BY c.fecha_cita"
+        );
+        $stmt->execute([$start, $end]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function markReminderSent(int $id): void {
+        $stmt = $this->conn->prepare('UPDATE citas SET recordatorio_enviado = 1 WHERE id = ?');
+        $stmt->execute([$id]);
+    }
 }
