@@ -29,6 +29,7 @@
           Nave 33<br>
           Moraleja de Enmedio, Madrid
         </address>
+        <a class="footer-phone" href="tel:+34919515580">Citas por teléfono: 919 515 580</a>
         <a class="footer-email" href="mailto:motorperformancemp@icloud.com">motorperformancemp@icloud.com</a>
       </section>
 
@@ -81,6 +82,18 @@
     </svg>
   </a>
 
+  <button type="button" id="help-bot-toggle" class="help-bot-toggle" aria-label="Abrir asistente del taller" aria-controls="help-bot" aria-expanded="false">
+    <img src="/Taller_BD_cliente/img/Logo.png" alt="" width="72" height="30">
+    <span class="assistant-caption">ASISTENTE</span><span class="assistant-status" aria-hidden="true"></span>
+  </button>
+  <section id="help-bot" class="help-bot" role="dialog" aria-labelledby="help-bot-title" hidden>
+    <div class="help-bot-heading"><img class="assistant-brand" src="/Taller_BD_cliente/img/Logo.png" alt="" width="70" height="30"><div><strong id="help-bot-title">Asistente Motor Performance</strong><small>Tu asistente virtual · IA</small></div><button type="button" id="help-bot-close" aria-label="Cerrar asistente">×</button></div>
+    <div id="help-bot-messages" class="help-bot-messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversación con el asistente"></div>
+    <div class="help-bot-options" aria-label="Preguntas frecuentes"><button type="button">Pedir cita</button><button type="button">Mis vehículos</button><button type="button">Consultar DTC</button><button type="button">Contacto</button></div>
+    <p id="help-assistant-status" class="help-assistant-status" role="status"></p>
+    <form id="help-bot-form" class="help-bot-form"><label for="help-bot-input">¿En qué podemos ayudarte?</label><div><input id="help-bot-input" maxlength="800" autocomplete="off" placeholder="Escribe tu duda…" required><button type="submit">Enviar</button></div><small>No escribas contraseñas ni datos personales.</small></form>
+  </section>
+  <script type="module" src="/Taller_BD_cliente/public/js/help-bot.js"></script>
   <script src="/Taller_BD_cliente/public/js/ui.js"></script>
   <script type="module" src="/Taller_BD_cliente/public/js/<?php echo $pageScript ?? 'main.js'; ?>"></script>
 </body>

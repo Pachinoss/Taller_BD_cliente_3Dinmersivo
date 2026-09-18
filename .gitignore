@@ -1,5 +1,7 @@
 # Ignore configuraciones sensibles
 .env
+.env.*
+!.env.example
 
 # Ignorar carpetas de dependencias y temporales
 node_modules/
@@ -10,3 +12,6 @@ vendor/
 # Ignorar configuraciones locales de IDE
 .vscode/
 .idea/
+
+# Copias privadas de la base de datos
+.backups/

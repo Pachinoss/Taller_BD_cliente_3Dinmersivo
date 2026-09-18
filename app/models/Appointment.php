@@ -13,7 +13,7 @@ class Appointment {
 
     public function forAdmin(): array {
         $stmt = $this->conn->query(
-            'SELECT c.id, c.fecha_cita, c.servicio, c.descripcion, c.latitud, c.longitud, c.estado,
+            'SELECT c.id, c.fecha_cita, c.servicio, c.descripcion, c.latitud, c.longitud, c.estado, c.cancelada_por,
                     u.nombre, u.telefono, u.email,
                     v.marca, v.modelo, v.matricula, v.km_actual
              FROM citas c
@@ -38,8 +38,26 @@ class Appointment {
     }
 
     public function cancelByAdmin(int $id): bool {
-        $stmt = $this->conn->prepare("UPDATE citas SET estado = 'cancelada' WHERE id = ? AND estado = 'pendiente'");
+        $stmt = $this->conn->prepare("UPDATE citas SET estado = 'cancelada', cancelada_por = 'admin' WHERE id = ? AND estado = 'pendiente'");
         $stmt->execute([$id]);
+        return $stmt->rowCount() === 1;
+    }
+
+    public function deleteByAdmin(int $id): bool {
+        $stmt = $this->conn->prepare("DELETE FROM citas WHERE id = ? AND estado = 'cancelada' AND cancelada_por = 'admin'");
+        $stmt->execute([$id]);
+        return $stmt->rowCount() === 1;
+    }
+
+    public function cancelOwned(int $id, int $userId): bool {
+        $stmt = $this->conn->prepare("UPDATE citas SET estado = 'cancelada', cancelada_por = 'cliente' WHERE id = ? AND usuario_id = ? AND estado IN ('pendiente', 'confirmada')");
+        $stmt->execute([$id, $userId]);
+        return $stmt->rowCount() === 1;
+    }
+
+    public function deleteOwned(int $id, int $userId): bool {
+        $stmt = $this->conn->prepare("DELETE FROM citas WHERE id = ? AND usuario_id = ? AND estado = 'cancelada'");
+        $stmt->execute([$id, $userId]);
         return $stmt->rowCount() === 1;
     }
 

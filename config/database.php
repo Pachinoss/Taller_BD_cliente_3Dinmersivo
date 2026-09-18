@@ -1,12 +1,19 @@
 <?php
+require_once __DIR__ . '/Environment.php';
 class Database {
     public function getConnection() {
-        $env = @parse_ini_file(__DIR__ . '/../.env');
-        if (!$env || !isset($env['DB_HOST'], $env['DB_NAME'], $env['DB_USER'], $env['DB_PASS'])) {
-            throw new RuntimeException('Configuración de base de datos incompleta');
+        $env = [];
+        foreach (['DB_HOST', 'DB_NAME', 'DB_USER', 'DB_PASS'] as $key) {
+            $env[$key] = Environment::get($key);
+            if ($env[$key] === null) throw new RuntimeException('Configuración de base de datos incompleta');
+        }
+        $port = Environment::get('DB_PORT', '3306');
+        if (!ctype_digit($port) || (int) $port < 1 || (int) $port > 65535) throw new RuntimeException('Puerto de base de datos inválido');
+        foreach (['DB_HOST', 'DB_NAME'] as $key) {
+            if (preg_match('/[;\x00-\x1f]/', $env[$key])) throw new RuntimeException('Configuración de base de datos inválida');
         }
         return new PDO(
-            "mysql:host={$env['DB_HOST']};dbname={$env['DB_NAME']};charset=utf8mb4",
+            "mysql:host={$env['DB_HOST']};port={$port};dbname={$env['DB_NAME']};charset=utf8mb4",
             $env['DB_USER'], $env['DB_PASS'],
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false]
         );

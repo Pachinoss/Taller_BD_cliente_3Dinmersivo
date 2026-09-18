@@ -1,10 +1,14 @@
 # .htaccess para redirigir todo al Front Controller
 RewriteEngine On
+Options -Indexes
 RewriteBase /Taller_BD_cliente/
 
 # Mantener configuración, código interno y pruebas fuera del acceso web.
 RewriteRule (^|/)\. - [F,L]
-RewriteRule ^(?:app|config|tests)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:app|config|tests|SQL|bin|docs)(?:/|$) - [F,L,NC]
+<FilesMatch "(?i)\.(?:sql|log|ini|bak|old|zip|tgz|gz|md)$">
+    Require all denied
+</FilesMatch>
 
 # No redirigir archivos reales (CSS, JS, imágenes, etc. dentro de public/)
 RewriteCond %{REQUEST_FILENAME} !-f

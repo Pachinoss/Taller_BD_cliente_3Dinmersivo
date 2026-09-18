@@ -4,7 +4,7 @@ class AppointmentController {
         $appointments = (new Appointment((new Database())->getConnection()))->forUser((int) $_SESSION['user_id']);
         $services = AppointmentService::options();
         foreach ($appointments as &$appointment) {
-            $appointment['servicio_nombre'] = $services[$appointment['servicio']][0] ?? 'Servicio del taller';
+            $appointment['servicio_nombre'] = AppointmentService::label($appointment['servicio']);
         }
         unset($appointment);
         echo json_encode($appointments);
@@ -13,10 +13,11 @@ class AppointmentController {
     public function create() {
         $data = AuthController::input();
         if ($data === null) return;
+        $services = AppointmentService::selection($data['servicios'] ?? $data['servicio'] ?? null);
         $date = is_string($data['fecha'] ?? null) ? DateTimeImmutable::createFromFormat('!Y-m-d', $data['fecha']) : false;
         $time = $data['hora'] ?? null;
         $vehicle = filter_var($data['vehiculo_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        if (!$date || $date->format('Y-m-d') !== $data['fecha'] || !is_string($time) || !preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/', $time) || !$vehicle || !AppointmentService::accepts($data['servicio'] ?? null)) {
+        if (!$date || $date->format('Y-m-d') !== $data['fecha'] || !is_string($time) || !preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/', $time) || !$vehicle || $services === null) {
             AuthController::reply('Selecciona vehículo, fecha, hora y servicio válidos', 422);
             return;
         }
@@ -25,7 +26,7 @@ class AppointmentController {
             return;
         }
         $description = $data['descripcion'] ?? '';
-        if (!is_string($description) || mb_strlen($description) > 2000 || ($data['servicio'] === 'otro' && trim($description) === '')) {
+        if (!is_string($description) || mb_strlen($description) > 2000 || (in_array('otro', $services, true) && trim($description) === '')) {
             AuthController::reply('Describe el problema (máximo 2000 caracteres)', 422);
             return;
         }
@@ -44,8 +45,36 @@ class AppointmentController {
             AuthController::reply('Selecciona uno de tus vehículos', 403);
             return;
         }
-        (new Appointment($db))->create($_SESSION['user_id'], $vehicle, $data['fecha'] . ' ' . $time . ':00', $data['servicio'], trim($description), $latitude, $longitude);
+        (new Appointment($db))->create($_SESSION['user_id'], $vehicle, $data['fecha'] . ' ' . $time . ':00', implode(',', $services), trim($description), $latitude, $longitude);
         AuthController::reply('Solicitud enviada. El taller debe confirmar la cita.', 201);
+    }
+
+    public function cancelOwned() { $this->changeOwned(false); }
+    public function deleteOwned() { $this->changeOwned(true); }
+
+    private function changeOwned(bool $delete): void {
+        $data = AuthController::input();
+        if ($data === null) return;
+        $id = filter_var($data['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (!$id) {
+            AuthController::reply('Selecciona una cita válida', 422);
+            return;
+        }
+        $model = new Appointment((new Database())->getConnection());
+        $changed = $delete ? $model->deleteOwned($id, (int) $_SESSION['user_id']) : $model->cancelOwned($id, (int) $_SESSION['user_id']);
+        AuthController::reply($changed ? ($delete ? 'Cita eliminada' : 'Cita cancelada') : 'La cita no está disponible para esta acción. Actualiza tus citas.', $changed ? 200 : 409);
+    }
+
+    public function deleteByAdmin(): void {
+        $data = AuthController::input();
+        if ($data === null) return;
+        $id = filter_var($data['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (!$id) {
+            AuthController::reply('Selecciona una cita válida', 422);
+            return;
+        }
+        $deleted = (new Appointment((new Database())->getConnection()))->deleteByAdmin((int) $id);
+        AuthController::reply($deleted ? 'Cita borrada definitivamente' : 'Solo puedes borrar citas canceladas por la administración', $deleted ? 200 : 409);
     }
 
     public function cancel() {

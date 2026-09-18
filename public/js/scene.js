@@ -243,7 +243,7 @@ function initializeScene() {
             flight = {
                 from: camera.position.clone(), to: target.position, lookFrom: look.clone(), lookTo: target.look,
                 orbit, angleFrom, angleDelta,
-                rotationFrom: car.rotation.y, rotationTo: rotation, start: performance.now(), duration: reducedMotion.matches ? 0 : (orbit ? 1900 : 1450), resolve
+                rotationFrom: car.rotation.y, rotationTo: rotation, start: performance.now(), duration: reducedMotion.matches ? 0 : (orbit ? 2100 : 1650), resolve
             };
         });
     }
@@ -380,6 +380,10 @@ function initializeScene() {
             document.querySelector('header').replaceWith(newHeader);
             document.title = html.title;
             document.querySelector('meta[name="csrf-token"]').content = html.querySelector('meta[name="csrf-token"]').content;
+            for (const name of ['session-expires', 'session-role']) {
+                document.querySelector(`meta[name="${name}"]`).content = html.querySelector(`meta[name="${name}"]`).content;
+            }
+            window.syncSessionExpiry?.();
             currentRoute = destination;
             hoodManuallyControlled = false;
             initializeBookingForm();
@@ -390,6 +394,7 @@ function initializeScene() {
             if (!fromHistory && !queuedHistory) history.pushState(null, '', url);
             window.scrollTo({ top: 0, behavior: 'instant' });
             newContent.getBoundingClientRect();
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             document.body.classList.remove('scene-travelling');
             const heading = newContent.querySelector('h1');
             heading?.setAttribute('tabindex', '-1');

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Pruebas · JADRIAN Motor Performance</title>
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0c0c10;color:#f5f5f7}*{box-sizing:border-box}body{margin:0}main{max-width:1000px;margin:auto;padding:36px 22px}header{display:flex;align-items:center;gap:18px;border-bottom:1px solid #38383e;padding-bottom:22px}header img{width:85px;height:65px;object-fit:contain}.eyebrow{color:#ff555b;letter-spacing:.12em;font-weight:700;font-size:.8rem}h1{font-size:clamp(2rem,5vw,3rem);margin:20px 0 12px}p{color:#c3c3cc;line-height:1.6}.actions{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}a,button{background:#d91e29;color:white;padding:13px 19px;border:0;border-radius:10px;font:inherit;font-weight:650;text-decoration:none;cursor:pointer}.secondary{background:#292932}section{background:#17171e;border:1px solid #36363f;border-radius:18px;padding:24px;margin-top:20px}h2{margin-top:0}label{display:block;margin:16px 0;line-height:1.5}input[type=checkbox]{accent-color:#f32c38;width:20px;height:20px;vertical-align:middle;margin-right:10px}input[type=text],textarea{display:block;width:100%;margin-top:8px;background:#0d0d12;border:1px solid #646471;border-radius:8px;color:white;padding:12px;font:inherit}textarea{min-height:145px;resize:vertical}:focus-visible{outline:3px solid #ff747a;outline-offset:4px}#progress{color:#ff747a}small{color:#bbb}footer{padding:24px 0;color:#bbb}@media(max-width:500px){section{padding:18px}header img{width:60px}}
+  </style>
+</head>
+<body>
+<main>
+  <header><img src="img/Logo.png" alt="JADRIAN Motor Performance"><div><strong>JADRIAN MOTOR PERFORMANCE</strong><br><small>Espacio de pruebas</small></div></header>
+  <p class="eyebrow">AYÚDANOS A MEJORAR</p>
+  <h1>Prueba la experiencia del taller</h1>
+  <p>Abre la aplicación en otra pestaña y recorre las tareas. Anota cualquier paso confuso o error. Esta página no envía tus comentarios: descarga el informe y compártelo con quien te ha invitado.</p>
+  <p>Las acciones en la aplicación guardan cambios reales en la base de datos conectada. Utiliza una cuenta de pruebas y no envíes el formulario de contacto salvo que se haya acordado: puede enviar un correo real.</p>
+  <nav class="actions" aria-label="Accesos de prueba"><a href="./" target="_blank" rel="noopener">Abrir la aplicación ↗</a><a class="secondary" href="cita" target="_blank" rel="noopener">Ver solicitud de cita ↗</a></nav>
+  <section aria-labelledby="tasks-title"><h2 id="tasks-title">Recorrido de prueba</h2><p id="progress" role="status">0 de 8 comprobaciones completadas</p>
+    <label><input type="checkbox">Navegar entre inicio, contacto y acceso. Comprobar transiciones y cierre del capó al salir de citas.</label>
+    <label><input type="checkbox">Registrarse e iniciar y cerrar sesión. Revisar bienvenida y adaptación del header.</label>
+    <label><input type="checkbox">Añadir un vehículo, editarlo y comprobar que los datos se conservan al recargar.</label>
+    <label><input type="checkbox">Pedir una cita con uno a cuatro servicios y comprobar su aparición en el panel.</label>
+    <label><input type="checkbox">Cancelar una cita y probar la confirmación para borrar un vehículo de prueba.</label>
+    <label><input type="checkbox">Consultar un DTC conocido y otro sin información. Revisar la orientación al taller.</label>
+    <label><input type="checkbox">Preguntar al asistente por servicios, citas y una duda difícil. Comprobar su respuesta.</label>
+    <label><input type="checkbox">Con acceso autorizado de administrador, revisar la cita y el DTC del cliente de prueba.</label>
+  </section>
+  <section aria-labelledby="report-title"><h2 id="report-title">Tu informe</h2>
+    <label>Dispositivo y navegador<input type="text" id="device" placeholder="Ejemplo: iPhone, Safari"></label>
+    <label>Errores o sugerencias<textarea id="notes" placeholder="Página, pasos realizados, qué esperabas y qué ocurrió. No incluyas contraseñas ni datos personales."></textarea></label>
+    <button type="button" id="download">Descargar informe</button><p id="download-status" role="status"></p>
+    <small>Las notas permanecen solo en esta pestaña y se pierden si la recargas o cierras. Descarga el informe antes de salir.</small>
+  </section>
+  <footer>Prueba también desde el móvil y con el teclado. Gracias por ayudarnos a mejorar.</footer>
+</main>
+<script>
+  const checks = [...document.querySelectorAll('input[type="checkbox"]')];
+  checks.forEach(check => check.addEventListener('change', () => {
+    document.getElementById('progress').textContent = `${checks.filter(item => item.checked).length} de ${checks.length} comprobaciones completadas`;
+  }));
+  document.getElementById('download').addEventListener('click', () => {
+    const report = ['PRUEBAS · JADRIAN MOTOR PERFORMANCE', new Date().toLocaleString('es-ES'), '', 'Dispositivo: ' + document.getElementById('device').value, '', ...checks.map(check => `${check.checked ? '[X]' : '[ ]'} ${check.parentElement.textContent.trim()}`), '', 'OBSERVACIONES', document.getElementById('notes').value];
+    const url = URL.createObjectURL(new Blob([report.join('\n')], {type:'text/plain;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url; link.download = 'informe-pruebas-motor-performance.txt';
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    document.getElementById('download-status').textContent = 'Informe generado. Compártelo con quien te ha invitado a probar la web.';
+  });
+</script>
+</body>
+</html>

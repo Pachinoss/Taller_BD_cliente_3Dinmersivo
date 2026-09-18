@@ -20,3 +20,38 @@ foreach (['descripcion' => 'TEXT NULL', 'latitud' => 'DECIMAL(10,7) NULL', 'long
         echo "Columna $column añadida a citas.\n";
     }
 }
+
+$serviceColumn = $db->query("SHOW COLUMNS FROM citas LIKE 'servicio'")->fetch(PDO::FETCH_ASSOC);
+if (strtolower($serviceColumn['Type']) === 'varchar(50)') {
+    $db->exec('ALTER TABLE citas MODIFY servicio VARCHAR(255) NULL');
+    echo "Servicios ampliados para admitir hasta cuatro selecciones.\n";
+}
+
+$db->exec('CREATE TABLE IF NOT EXISTS vehicle_catalog_cache (
+    cache_key VARCHAR(180) PRIMARY KEY,
+    payload MEDIUMTEXT NULL,
+    updated_at BIGINT NOT NULL DEFAULT 0,
+    retry_after BIGINT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+foreach (['marca', 'modelo'] as $column) {
+    $field = $db->query("SHOW COLUMNS FROM vehiculos LIKE '$column'")->fetch(PDO::FETCH_ASSOC);
+    if (strtolower($field['Type']) === 'varchar(50)') $db->exec("ALTER TABLE vehiculos MODIFY $column VARCHAR(150) NULL");
+}
+echo "Catálogo híbrido preparado.\n";
+
+if (!in_array('cancelada_por', $columns, true)) {
+    $db->exec("ALTER TABLE citas ADD COLUMN cancelada_por VARCHAR(10) NULL");
+    echo "Origen de cancelación añadido.\n";
+}
+
+$db->exec('CREATE TABLE IF NOT EXISTS consultas_dtc (
+    id INT NOT NULL AUTO_INCREMENT,
+    usuario_id INT NOT NULL,
+    codigo CHAR(5) NOT NULL,
+    consultado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY usuario_codigo (usuario_id, codigo),
+    KEY consultado_en (consultado_en),
+    CONSTRAINT consultas_dtc_usuario_fk FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+echo "Consultas DTC sincronizadas con administración.\n";

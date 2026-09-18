@@ -25,7 +25,7 @@ foreach ($appointments as $appointment) {
         continue;
     }
     $date = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $appointment['fecha_cita']);
-    $service = $services[$appointment['servicio']][0] ?? 'Servicio del taller';
+    $service = AppointmentService::label($appointment['servicio']);
     $subject = 'Recordatorio de tu cita en JADRIAN MOTOR PERFORMANCE';
     $body = "Hola {$appointment['nombre']},\n\n"
         . "Te recordamos que mañana tienes una cita en JADRIAN MOTOR PERFORMANCE.\n\n"

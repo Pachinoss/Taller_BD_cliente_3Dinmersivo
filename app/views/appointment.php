@@ -7,11 +7,12 @@
     <form id="booking-form" data-authenticated="<?= empty($_SESSION['user_id']) ? 'false' : 'true' ?>">
       <section class="booking-section">
         <div class="booking-heading"><span>01</span><h2>¿Qué le pasa a tu coche?</h2></div>
-        <fieldset class="problem-grid"><legend class="sr-only">Selecciona el problema</legend>
+        <p id="service-selection-count" role="status">Selecciona entre 1 y 4 servicios · 0 de 4 seleccionados</p>
+        <fieldset class="problem-grid" aria-describedby="service-selection-count"><legend class="sr-only">Selecciona entre uno y cuatro servicios</legend>
         <?php $options = AppointmentService::options(); foreach (AppointmentService::groups() as $group => $keys): ?>
           <div class="problem-group"><h3><?= htmlspecialchars($group) ?></h3><div class="problem-group-options">
           <?php foreach ($keys as $key): [$label, $description] = $options[$key]; ?>
-            <label class="problem-option"><input type="radio" name="servicio" value="<?= $key ?>" required><span><strong><?= $label ?></strong><small><?= $description ?></small></span></label>
+            <label class="problem-option"><input type="checkbox" name="servicio" value="<?= $key ?>"><span><strong><?= $label ?></strong><small><?= $description ?></small></span></label>
           <?php endforeach; ?></div></div>
         <?php endforeach; ?>
         </fieldset>

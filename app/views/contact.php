@@ -7,7 +7,7 @@
   <section class="contact-card">
     <div class="booking-heading"><span>01</span><h2>Datos de contacto</h2></div>
     <form id="contact-form" action="https://api.web3forms.com/submit" method="POST" class="contact-form">
-      <input type="hidden" name="access_key" value="2f6e93df-c573-4764-9783-0d0e8e8baa0f">
+      <input type="hidden" name="access_key" value="<?= htmlspecialchars(Environment::get('WEB3FORMS_ACCESS_KEY', ''), ENT_QUOTES, 'UTF-8') ?>">
       <input type="hidden" name="from_name" value="Motor Performance - Formulario web">
       <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
       <fieldset class="contact-treatment"><legend>Tratamiento</legend>

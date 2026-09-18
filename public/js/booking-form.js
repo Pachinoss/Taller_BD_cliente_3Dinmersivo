@@ -12,10 +12,12 @@ const removeLocation = document.getElementById('location-remove');
 let coordinates = null;
 let locationGeneration = 0;
 function update() {
-    const selected = form.querySelector('[name="servicio"]:checked');
-    description.required = selected?.value === 'otro';
+    const selected = [...form.querySelectorAll('[name="servicio"]:checked')];
+    description.required = selected.some(item => item.value === 'otro');
+    form.querySelectorAll('[name="servicio"]').forEach(item => { item.disabled = selected.length >= 4 && !item.checked; });
+    document.getElementById('service-selection-count').textContent = `Selecciona entre 1 y 4 servicios · ${selected.length} de 4 seleccionados`;
     document.getElementById('description-label').textContent = description.required ? 'Describe el problema de tu coche (obligatorio)' : 'Cuéntanos más (opcional)';
-    document.getElementById('summary-service').textContent = selected?.closest('label').querySelector('strong').textContent || 'Selecciona un problema';
+    document.getElementById('summary-service').textContent = selected.map(item => item.closest('label').querySelector('strong').textContent).join(' · ') || 'Selecciona un problema';
     document.getElementById('summary-date').textContent = date.value && time.value ? `${date.value.split('-').reverse().join('/')} · ${time.value}` : 'Elige cuándo te viene bien';
 }
 form.addEventListener('change', update);
@@ -58,20 +60,26 @@ form.addEventListener('submit', async event => {
     if (form.dataset.authenticated !== 'true') return;
     const button = form.querySelector('[type="submit"]');
     if (button.disabled) return;
-    const selected = form.querySelector('[name="servicio"]:checked');
+    const selected = [...form.querySelectorAll('[name="servicio"]:checked')];
     errorBox.hidden = true;
-    if (selected?.value === 'otro' && !description.value.trim()) {
+    if (selected.some(item => item.value === 'otro') && !description.value.trim()) {
         errorBox.textContent = 'Describe el problema para que podamos ayudarte.';
         errorBox.hidden = false;
         description.focus();
         return;
     }
+    if (!selected.length || selected.length > 4) {
+        errorBox.textContent = 'Selecciona entre uno y cuatro servicios.';
+        errorBox.hidden = false;
+        return;
+    }
     button.disabled = true;
     try {
-        await window.apiRequest('appointments', { vehiculo_id: vehicle.value, fecha: date.value, hora: time.value, servicio: selected.value, descripcion: description.value.trim(), ...(coordinates || {}) });
+        await window.apiRequest('appointments', { vehiculo_id: vehicle.value, fecha: date.value, hora: time.value, servicios: selected.map(item => item.value), descripcion: description.value.trim(), ...(coordinates || {}) });
         coordinates = null;
         locationGeneration++;
         form.reset();
+        update();
         document.querySelector('.booking-layout').hidden = true;
         const success = document.getElementById('booking-success');
         success.hidden = false;

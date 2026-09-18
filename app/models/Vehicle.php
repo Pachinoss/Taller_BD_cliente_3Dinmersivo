@@ -37,9 +37,23 @@ class Vehicle {
     }
 
     public function delete($id, $userId) {
-        // Conservar vehículos que tengan citas asociadas.
-        $stmt = $this->conn->prepare('DELETE FROM vehiculos WHERE id = ? AND usuario_id = ? AND NOT EXISTS (SELECT 1 FROM citas WHERE vehiculo_id = ?)');
-        $stmt->execute([$id, $userId, $id]);
-        return $stmt->rowCount() === 1;
+        $this->conn->beginTransaction();
+        try {
+            $lock = $this->conn->prepare('SELECT id FROM vehiculos WHERE id = ? AND usuario_id = ? FOR UPDATE');
+            $lock->execute([$id, $userId]);
+            if (!$lock->fetchColumn()) {
+                $this->conn->rollBack();
+                return false;
+            }
+            $stmt = $this->conn->prepare('DELETE FROM citas WHERE vehiculo_id = ?');
+            $stmt->execute([$id]);
+            $stmt = $this->conn->prepare('DELETE FROM vehiculos WHERE id = ? AND usuario_id = ?');
+            $stmt->execute([$id, $userId]);
+            $this->conn->commit();
+            return true;
+        } catch (Throwable $error) {
+            $this->conn->rollBack();
+            throw $error;
+        }
     }
 }

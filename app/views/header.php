@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="csrf-token" content="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES) ?>">
+  <meta name="session-expires" content="<?= isset($_SESSION['authenticated_at']) ? (int) $_SESSION['authenticated_at'] + SessionPolicy::LIFETIME : 0 ?>">
+  <meta name="session-role" content="<?= !empty($_SESSION['is_admin']) ? 'admin' : 'client' ?>">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Motor Performance: mantenimiento, diagnóstico y reparación de vehículos con cita online.">
   <title><?php echo $pageTitle ?? 'Motor Performance | Experiencia 3D'; ?></title>

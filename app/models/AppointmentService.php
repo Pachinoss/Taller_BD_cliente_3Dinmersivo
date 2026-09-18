@@ -31,6 +31,18 @@ class AppointmentService {
         return is_string($service) && array_key_exists($service, self::options());
     }
 
+    public static function selection($value): ?array {
+        $items = is_string($value) ? [$value] : $value;
+        if (!is_array($items) || !array_is_list($items) || count($items) < 1 || count($items) > 4) return null;
+        foreach ($items as $item) if (!self::accepts($item)) return null;
+        return count(array_unique($items)) === count($items) ? $items : null;
+    }
+
+    public static function label(?string $stored): string {
+        $options = self::options();
+        return implode(' · ', array_map(static fn($key) => $options[$key][0] ?? 'Servicio del taller', explode(',', $stored ?? '')));
+    }
+
     public static function groups(): array {
         return [
             'Mantenimiento y motor' => ['mantenimiento', 'motor', 'correas', 'fap', 'scr', 'egr', 'embrague', 'reparacion'],

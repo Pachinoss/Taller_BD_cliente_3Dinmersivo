@@ -6,7 +6,9 @@
         clearTimeout(loadingWatchdog);
         document.querySelector('.loader')?.classList.add('hide');
     };
-    setTimeout(() => document.querySelector('.whatsapp-float')?.classList.add('show'), 2000);
+    setTimeout(() => {
+        document.querySelectorAll('.whatsapp-float, .help-bot-toggle').forEach(button => button.classList.add('show'));
+    }, 2000);
     const base = '/Taller_BD_cliente/';
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let navigationTimer;
@@ -204,4 +206,22 @@
         try { await request('logout', {}); location.reload(); }
         catch (error) { window.showToast(error.message, true); }
     });
+    let sessionTimer;
+    window.syncSessionExpiry = () => {
+        clearTimeout(sessionTimer);
+        const expires = Number(document.querySelector('meta[name="session-expires"]')?.content || 0);
+        if (!expires) return;
+        const role = document.querySelector('meta[name="session-role"]')?.content;
+        const expire = () => location.replace(base + '?login=' + (role === 'admin' ? 'footer-login' : 'login') + '&expired=1');
+        if (Date.now() >= expires * 1000) return expire();
+        sessionTimer = setTimeout(expire, expires * 1000 - Date.now());
+    };
+    window.addEventListener('pageshow', window.syncSessionExpiry);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) window.syncSessionExpiry(); });
+    window.syncSessionExpiry();
+    const loginRequest = new URLSearchParams(location.search);
+    if (['login', 'footer-login'].includes(loginRequest.get('login'))) {
+        window.showAuth(loginRequest.get('login'));
+        if (loginRequest.has('expired')) window.showToast('Tu sesión ha caducado. Inicia sesión de nuevo.');
+    }
 })();

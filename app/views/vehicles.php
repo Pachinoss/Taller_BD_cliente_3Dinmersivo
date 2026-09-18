@@ -8,20 +8,6 @@ $profileName = trim($dashboardUser['nombre'] ?? ($_SESSION['user_name'] ?? 'Clie
     <div><span class="kicker">Motor Performance · Área de cliente</span><h2>Bienvenido, <?= htmlspecialchars($profileName) ?></h2><p>Tu panel está preparado. Desde aquí puedes gestionar tus coches y pedir una cita.</p></div>
   </section>
   <?php endif; ?>
-  <?php if ($suggestVehicle): ?>
-  <aside id="vehicle-suggestion" class="vehicle-suggestion" role="status" aria-labelledby="vehicle-suggestion-title">
-    <div class="vehicle-suggestion-icon" aria-hidden="true">+</div>
-    <div>
-      <span class="kicker">Completa tu ficha</span>
-      <h2 id="vehicle-suggestion-title">Añade tu vehículo</h2>
-      <p>Así podremos identificar tu coche con rapidez, preparar mejor tus citas y asociar correctamente su historial.</p>
-    </div>
-    <div class="vehicle-suggestion-actions">
-      <button type="button" id="suggest-add-vehicle" class="btn primary">Añadir vehículo</button>
-      <button type="button" id="suggest-later" class="btn">Más tarde</button>
-    </div>
-  </aside>
-  <?php endif; ?>
   <section class="dashboard-hero">
     <div><span class="kicker">Área de cliente</span><h1>Tu panel</h1><p>Gestiona tus datos y vehículos desde un único lugar.</p></div>
   </section>
@@ -44,9 +30,11 @@ $profileName = trim($dashboardUser['nombre'] ?? ($_SESSION['user_name'] ?? 'Clie
         <h2 id="vehicle-form-title">Añadir vehículo</h2>
         <input type="hidden" id="vehicle-id">
         <label for="vehicle-brand">Marca</label>
-        <input id="vehicle-brand" maxlength="50" required>
+        <select id="vehicle-brand" required disabled><option value="">Cargando marcas…</option></select>
         <label for="vehicle-model">Modelo</label>
-        <input id="vehicle-model" maxlength="50" required>
+        <select id="vehicle-model" required disabled><option value="">Selecciona primero una marca</option></select>
+        <p id="vehicle-catalog-status" role="status"></p>
+        <button type="button" class="btn" id="vehicle-catalog-retry" hidden>Reintentar catálogo</button>
         <label for="vehicle-plate">Matrícula</label>
         <input id="vehicle-plate" maxlength="20" required>
         <label for="vehicle-km">Kilometraje</label>
@@ -71,5 +59,41 @@ $profileName = trim($dashboardUser['nombre'] ?? ($_SESSION['user_name'] ?? 'Clie
       <summary><span class="module-number">04</span><span><strong>Mis citas</strong><small id="appointment-count">Consulta tus próximas citas</small></span><span class="module-chevron" aria-hidden="true">⌄</span></summary>
       <div class="module-content"><div id="user-appointment-list" class="user-appointment-list" aria-live="polite"><p>Cargando tus citas…</p></div></div>
     </details>
+    <details class="dashboard-module dtc-module" id="dtc-panel">
+      <summary><span class="module-number">05</span><span><strong>Diagnóstico OBD2</strong><small>Consulta el significado de tu código DTC</small></span><span class="module-chevron" aria-hidden="true">⌄</span></summary>
+      <div class="module-content">
+        <form id="dtc-form" class="dtc-form">
+          <label for="dtc-code">Código mostrado por el OBD2</label>
+          <div class="dtc-search"><input id="dtc-code" name="code" maxlength="6" autocomplete="off" spellcheck="false" placeholder="Ejemplo: P0300" required><button class="btn primary" type="submit">Consultar</button></div>
+          <small>El código orienta sobre el sistema afectado. No sustituye una comprobación mecánica.</small>
+        </form>
+        <article id="dtc-result" class="dtc-result" aria-live="polite" hidden>
+          <div class="dtc-result-heading"><span id="dtc-result-code"></span><span id="dtc-result-origin"></span></div>
+          <h3 id="dtc-result-meaning"></h3>
+          <dl>
+            <dt>Sistema afectado</dt><dd id="dtc-result-system"></dd>
+            <dt data-dtc-field="category">Categoría</dt><dd id="dtc-result-category" data-dtc-field="category"></dd>
+            <dt data-dtc-field="causes">Causas posibles</dt><dd id="dtc-result-causes" data-dtc-field="causes"></dd>
+            <dt data-dtc-field="symptoms">Síntomas habituales</dt><dd id="dtc-result-symptoms" data-dtc-field="symptoms"></dd>
+            <dt data-dtc-field="severity">Nivel</dt><dd id="dtc-result-severity" data-dtc-field="severity"></dd>
+            <dt>Diagnóstico inicial</dt><dd id="dtc-result-recommendation"></dd>
+          </dl>
+          <p id="dtc-result-note" hidden>Este código puede depender de la marca y el modelo. Acude al taller para obtener un diagnóstico más preciso.</p>
+          <a class="btn" href="/Taller_BD_cliente/cita">Pedir revisión</a>
+        </article>
+        <p id="dtc-error" class="form-error" role="alert" hidden></p>
+      </div>
+    </details>
   </div>
+<dialog id="dashboard-confirm" class="dashboard-confirm" aria-labelledby="dashboard-confirm-title" aria-describedby="dashboard-confirm-message">
+  <form method="dialog">
+    <span class="kicker">Motor Performance</span>
+    <h2 id="dashboard-confirm-title">Confirmar acción</h2>
+    <p id="dashboard-confirm-message"></p>
+    <div class="dashboard-confirm-actions">
+      <button class="btn" value="cancel" autofocus>Cancelar</button>
+      <button class="btn primary" id="dashboard-confirm-accept" value="accept">Eliminar</button>
+    </div>
+  </form>
+</dialog>
 </main>

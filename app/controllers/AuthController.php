@@ -76,6 +76,7 @@ class AuthController {
             return;
         }
         session_regenerate_id(true);
+        SessionPolicy::authenticated();
         unset($_SESSION['is_admin']);
         $_SESSION['user_id'] = (int) $user['id'];
         $_SESSION['user_name'] = $user['nombre'];
@@ -93,15 +94,16 @@ class AuthController {
         }
         $username = is_string($data['username'] ?? null) ? trim($data['username']) : '';
         $password = is_string($data['password'] ?? null) ? $data['password'] : '';
-        // Clave provisional solicitada. Se compara contra un hash y puede sustituirse mediante el entorno.
-        $passwordHash = getenv('ADMIN_PASSWORD_HASH') ?: '$2y$12$dVX8dKruglnRHnbfhKwc/eLGE9KfYXQuJmANheLDiaG83IdaN0vWq';
-        if (!hash_equals('admin', $username) || !password_verify($password, $passwordHash)) {
+        $passwordHash = Environment::get('ADMIN_PASSWORD_HASH', '');
+        $adminUsername = Environment::get('ADMIN_USERNAME', 'admin');
+        if ($passwordHash === '' || !hash_equals($adminUsername, $username) || !password_verify($password, $passwordHash)) {
             $_SESSION['login_attempts'] = ($_SESSION['login_attempts'] ?? 0) + 1;
             if ($_SESSION['login_attempts'] >= 5) $_SESSION['login_blocked_until'] = time() + 900;
             self::reply('Usuario o contraseña incorrectos', 401);
             return;
         }
         session_regenerate_id(true);
+        SessionPolicy::authenticated();
         unset($_SESSION['user_id'], $_SESSION['user_name'], $_SESSION['just_logged_in'], $_SESSION['login_attempts'], $_SESSION['login_blocked_until'], $_SESSION['vehicle_prompt_dismissed']);
         $_SESSION['is_admin'] = true;
         self::reply('Sesión de administración iniciada');
@@ -138,7 +140,7 @@ class AuthController {
     }
 
     public function logout() {
-        unset($_SESSION['user_id'], $_SESSION['user_name'], $_SESSION['just_logged_in'], $_SESSION['is_admin'], $_SESSION['vehicle_prompt_dismissed']);
+        unset($_SESSION['user_id'], $_SESSION['user_name'], $_SESSION['just_logged_in'], $_SESSION['is_admin'], $_SESSION['vehicle_prompt_dismissed'], $_SESSION['authenticated_at']);
         session_regenerate_id(true);
         self::reply('Sesión cerrada');
     }
