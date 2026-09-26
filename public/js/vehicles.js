@@ -136,7 +136,7 @@ async function loadAppointments() {
     if (!list) return;
     const appointments = await window.apiRequest('appointments');
     list.replaceChildren();
-    const futurePending = appointments.filter(appointment => appointment.estado === 'pendiente' && new Date(appointment.fecha_cita.replace(' ', 'T')) >= new Date()).length;
+    const futurePending = appointments.filter(appointment => ['pendiente', 'confirmada'].includes(appointment.estado) && new Date(appointment.fecha_cita.replace(' ', 'T')) >= new Date()).length;
     document.getElementById('appointment-count').textContent = futurePending
         ? `${futurePending} ${futurePending === 1 ? 'cita próxima' : 'citas próximas'}`
         : 'No tienes citas próximas';
@@ -147,7 +147,7 @@ async function loadAppointments() {
         text.textContent = 'Aún no has solicitado ninguna cita.';
         const link = document.createElement('a');
         link.className = 'btn primary';
-        link.href = '/Taller_BD_cliente/cita';
+        link.href = (window.APP_BASE_PATH || '/') + 'cita';
         link.textContent = 'Pedir cita';
         empty.append(text, link);
         list.append(empty);
@@ -155,7 +155,7 @@ async function loadAppointments() {
     }
     appointments.forEach(appointment => {
         const card = document.createElement('article');
-        card.className = `user-appointment-card status-${appointment.estado === 'cancelada' ? 'cancelada' : 'pendiente'}`;
+        card.className = `user-appointment-card status-${['pendiente', 'confirmada', 'cancelada', 'completada'].includes(appointment.estado) ? appointment.estado : 'pendiente'}`;
         const heading = document.createElement('div');
         heading.className = 'user-appointment-heading';
         const title = document.createElement('strong');
@@ -177,9 +177,11 @@ async function loadAppointments() {
             description.textContent = appointment.descripcion;
             card.append(description);
         }
-        if (appointment.estado === 'pendiente' && date >= new Date()) {
+        if (['pendiente', 'confirmada'].includes(appointment.estado) && date >= new Date()) {
             const reminder = document.createElement('small');
-            reminder.textContent = 'Te enviaremos un recordatorio por correo el día anterior.';
+            reminder.textContent = appointment.estado === 'confirmada'
+                ? 'Cita confirmada. Te enviaremos un recordatorio por correo el día anterior.'
+                : 'Solicitud pendiente de confirmación por el taller.';
             card.append(reminder);
         }
         if (['pendiente', 'confirmada', 'cancelada'].includes(appointment.estado)) {

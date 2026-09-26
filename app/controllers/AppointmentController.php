@@ -21,6 +21,11 @@ class AppointmentController {
             AuthController::reply('Selecciona vehículo, fecha, hora y servicio válidos', 422);
             return;
         }
+        $reprogramming = AppointmentService::isReprogramming($services);
+        if ($reprogramming && ($data['aviso_reprogramacion_aceptado'] ?? null) !== true) {
+            AuthController::reply('Debes aceptar el aviso de reprogramación antes de enviar la solicitud.', 422);
+            return;
+        }
         if (new DateTimeImmutable($data['fecha'] . ' ' . $time) <= new DateTimeImmutable()) {
             AuthController::reply('Selecciona una fecha y hora futuras', 422);
             return;
@@ -45,7 +50,7 @@ class AppointmentController {
             AuthController::reply('Selecciona uno de tus vehículos', 403);
             return;
         }
-        (new Appointment($db))->create($_SESSION['user_id'], $vehicle, $data['fecha'] . ' ' . $time . ':00', implode(',', $services), trim($description), $latitude, $longitude);
+        (new Appointment($db))->create($_SESSION['user_id'], $vehicle, $data['fecha'] . ' ' . $time . ':00', implode(',', $services), trim($description), $latitude, $longitude, $reprogramming);
         AuthController::reply('Solicitud enviada. El taller debe confirmar la cita.', 201);
     }
 
@@ -77,7 +82,7 @@ class AppointmentController {
         AuthController::reply($deleted ? 'Cita borrada definitivamente' : 'Solo puedes borrar citas canceladas por la administración', $deleted ? 200 : 409);
     }
 
-    public function cancel() {
+    public function updateStatus() {
         $data = AuthController::input();
         if ($data === null) return;
         $id = filter_var($data['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -85,10 +90,16 @@ class AppointmentController {
             AuthController::reply('Selecciona una cita válida', 422);
             return;
         }
-        $cancelled = (new Appointment((new Database())->getConnection()))->cancelByAdmin((int) $id);
+        $action = $data['action'] ?? 'cancel';
+        if (!in_array($action, ['confirm', 'cancel'], true)) {
+            AuthController::reply('Acción de cita no válida', 422);
+            return;
+        }
+        $model = new Appointment((new Database())->getConnection());
+        $changed = $action === 'confirm' ? $model->confirmByAdmin((int) $id) : $model->cancelByAdmin((int) $id);
         AuthController::reply(
-            $cancelled ? 'Cita cancelada correctamente' : 'La cita ya no está pendiente o no existe',
-            $cancelled ? 200 : 409
+            $changed ? ($action === 'confirm' ? 'Cita confirmada correctamente' : 'Cita cancelada correctamente') : 'La cita ya no admite esta acción. Actualiza el panel.',
+            $changed ? 200 : 409
         );
     }
 }

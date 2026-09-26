@@ -2,11 +2,17 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { initializeBookingForm } from './booking-form.js';
 import { initializeVehicles } from './vehicles.js';
+import { initializeContactForm } from './contact-form.js';
+import { initializeAdminWorkshop } from './admin.js';
+import { initializePasswordReset } from './password-reset.js';
 
 initializeBookingForm();
 initializeVehicles();
+initializeContactForm();
+initializeAdminWorkshop();
+initializePasswordReset();
 
-const base = '/Taller_BD_cliente/';
+const base = window.APP_BASE_PATH || '/';
 const route = url => {
     const path = new URL(url, location.href).pathname;
     if ([base, base + 'home', base + 'index.php', base.slice(0, -1)].includes(path)) return 'home';
@@ -14,6 +20,9 @@ const route = url => {
     if ([base + 'cita', base + 'cita/'].includes(path)) return 'cita';
     if ([base + 'contacto', base + 'contacto/'].includes(path)) return 'contacto';
     if ([base + 'vehicles', base + 'vehicles/'].includes(path)) return 'vehicles';
+    if ([base + 'admin', base + 'admin/'].includes(path)) return 'admin';
+    if ([base + 'recuperar', base + 'recuperar/'].includes(path)) return 'recuperar';
+    if ([base + 'restablecer', base + 'restablecer/'].includes(path)) return 'restablecer';
     return null;
 };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -39,8 +48,59 @@ function initializeScene() {
     scene.add(keyLight);
     const car = new THREE.Group();
     car.rotation.y = -Math.PI / 2;
-    scene.add(car);
+    const elevator = new THREE.Group();
+    elevator.add(car);
+    scene.add(elevator);
+    // Plataforma giratoria de taller, unida al mismo grupo que el vehículo.
+    const lift = new THREE.Group();
+    const liftMaterial = new THREE.MeshStandardMaterial({ color: 0x26292d, metalness: .78, roughness: .3 });
+    const steelMaterial = new THREE.MeshStandardMaterial({ color: 0x92979c, metalness: .88, roughness: .24 });
+    const rubberMaterial = new THREE.MeshStandardMaterial({ color: 0x151719, metalness: .12, roughness: .86 });
+    const safetyMaterial = new THREE.MeshStandardMaterial({ color: 0xe3262e, metalness: .28, roughness: .42, emissive: 0x330507 });
+    const circularPart = (radius, height, material, y, segments = 96) => {
+        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, segments), material);
+        mesh.position.y = y;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        lift.add(mesh);
+        return mesh;
+    };
+    // Disco de giro con faldón metálico y superficie de agarre.
+    circularPart(4.65, .24, liftMaterial, -.145);
+    circularPart(4.68, .055, steelMaterial, -.29);
+    circularPart(4.48, .025, rubberMaterial, -.0125);
+    const turntableTop = new THREE.Mesh(new THREE.CircleGeometry(4.48, 96), rubberMaterial);
+    turntableTop.rotation.x = -Math.PI / 2;
+    turntableTop.position.y = .001;
+    turntableTop.receiveShadow = true;
+    lift.add(turntableTop);
+    // Aros concéntricos de guía y líneas radiales antideslizantes.
+    [4.35, 4.43].forEach((radius, index) => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, index ? .018 : .035, 8, 96), index ? steelMaterial : safetyMaterial);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = .015;
+        lift.add(ring);
+    });
+    for (let i = 0; i < 24; i++) {
+        const angle = i * Math.PI / 12;
+        const mark = new THREE.Mesh(new THREE.BoxGeometry(.035, .018, .32), i % 3 === 0 ? safetyMaterial : steelMaterial);
+        mark.position.set(Math.sin(angle) * 4.1, .011, Math.cos(angle) * 4.1);
+        mark.rotation.y = angle;
+        lift.add(mark);
+    }
+    // Columna robusta prolongada bajo el encuadre, con camisa y collar hidráulico.
+    circularPart(1.38, 24, liftMaterial, -12.35, 64);
+    circularPart(1.22, 1.8, steelMaterial, -1.2, 64);
+    circularPart(1.65, .22, steelMaterial, -.43, 64);
+    circularPart(1.52, .18, liftMaterial, -2.08, 64);
+    // La marca roja identifica el plato giratorio con la estética del taller.
+    const indexMarker = new THREE.Mesh(new THREE.BoxGeometry(.12, .025, .44), safetyMaterial);
+    indexMarker.position.set(0, .016, 4.15);
+    lift.add(indexMarker);
+    car.add(lift);
     let currentRoute = route(location.href);
+    const isRecovery = value => value === 'recuperar' || value === 'restablecer';
+    if (isRecovery(currentRoute)) elevator.position.y = -30;
     let flight = null;
     let busy = false;
     let loaded = false;
@@ -172,7 +232,7 @@ function initializeScene() {
         }
         // Preparar el primer fotograma antes de descubrir la escena.
         camera.lookAt(look);
-        renderer.render(scene, camera);
+        if (currentRoute !== 'admin') renderer.render(scene, camera);
         host.classList.add('scene-ready');
         window.finishSceneLoading?.();
         modelReady(true);
@@ -245,6 +305,7 @@ function initializeScene() {
                 orbit, angleFrom, angleDelta,
                 rotationFrom: car.rotation.y, rotationTo: rotation, start: performance.now(), duration: reducedMotion.matches ? 0 : (orbit ? 2100 : 1650), resolve
             };
+
         });
     }
     let previousTime = performance.now();
@@ -317,6 +378,7 @@ function initializeScene() {
             }
             look.lerpVectors(flight.lookFrom, flight.lookTo, eased);
             car.rotation.y = THREE.MathUtils.lerp(flight.rotationFrom, flight.rotationTo, eased);
+
             if (t === 1) { const resolve = flight.resolve; flight = null; resolve(); }
         } else if (currentRoute === 'home' && !busy && !loginReturn && !reducedMotion.matches) {
             const height = document.documentElement.scrollHeight - innerHeight;
@@ -324,7 +386,7 @@ function initializeScene() {
             car.rotation.y += (manualRotation + scroll * Math.PI * 2 - car.rotation.y) * (1 - Math.exp(-4 * dt));
         }
         camera.lookAt(look);
-        renderer.render(scene, camera);
+        if (currentRoute !== 'admin') renderer.render(scene, camera);
     }
     requestAnimationFrame(animate);
     let dragX = null;
@@ -346,10 +408,27 @@ function initializeScene() {
         document.body.classList.remove('scene-travelling');
         if (loaded) document.querySelector('.loader')?.classList.add('hide');
     });
-    async function visit(url, fromHistory = false) {
+    async function moveLift(entering) {
+        const start = entering ? -30 : 0;
+        const end = entering ? 0 : -30;
+        elevator.position.y = start;
+        if (!reducedMotion.matches) {
+            const started = performance.now();
+            await new Promise(resolve => {
+                const frame = now => {
+                    const t = Math.min((now - started) / 1150, 1);
+                    const eased = t * t * (3 - 2 * t);
+                    elevator.position.y = THREE.MathUtils.lerp(start, end, eased);
+                    if (t < 1) requestAnimationFrame(frame); else resolve();
+                };
+                requestAnimationFrame(frame);
+            });
+        } else elevator.position.y = end;
+    }
+    async function visit(url, fromHistory = false, replaceHistory = false) {
         const destination = route(url);
         if (!destination || new URL(url, location.href).origin !== location.origin) return false;
-        if (destination === currentRoute) return false;
+        if (destination === currentRoute && !replaceHistory) return false;
         if (busy) return true;
         busy = true;
         const abort = new AbortController();
@@ -359,25 +438,63 @@ function initializeScene() {
         });
         try {
             // La vista PHP se prepara mientras la escena actual sigue visible.
-            const [response, available] = await Promise.race([Promise.all([fetch(url, { signal: abort.signal }), ready]), deadline]);
+            const [page, available] = await Promise.race([Promise.all([
+                fetch(url, { signal: abort.signal }).then(async response => ({ response, text: await response.text() })), ready
+            ]), deadline]);
+            const response = page.response;
             if (!response.ok || !available) return false;
-            const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const html = new DOMParser().parseFromString(page.text, 'text/html');
             if (route(response.url) !== destination) return false;
             const newContent = html.querySelector('main, .auth-page-container');
             const newHeader = html.querySelector('header');
             const oldContent = document.querySelector('main, .auth-page-container');
-            if (!newContent || !newHeader || !oldContent) return false;
+            const newFooter = html.querySelector('.site-footer');
+            const newWorkshop = html.querySelector('.admin-workshop');
+            if (!newContent || !newHeader || !newFooter || !oldContent || (destination === 'admin' && !newWorkshop)) return false;
+            const leavingAdmin = currentRoute === 'admin';
+            const enteringRecovery = isRecovery(destination) && !isRecovery(currentRoute);
+            const leavingRecovery = isRecovery(currentRoute) && !isRecovery(destination);
             document.body.classList.add('scene-travelling');
-            document.body.classList.remove('login-scene');
+            document.body.classList.remove('login-scene', 'login-open');
             loginReturn = null;
             document.querySelectorAll('.modal').forEach(modal => modal.classList.add('hidden'));
             document.querySelector('.loader')?.remove();
             if (currentRoute === 'home') homeRotation = car.rotation.y;
             if (destination !== 'cita') await closeAppointmentHood();
+            if (leavingAdmin || leavingRecovery) { elevator.position.y = 0; elevator.updateMatrixWorld(true); }
             const pose = destination === 'vehicles' ? dashboardPose() : destination === 'contacto' ? rearPose() : destination === 'register' ? registrationPose() : destination === 'cita' ? hoodPose() : { position: homePosition, look: homeLook };
-            await moveCamera(pose, destination === 'home' ? homeRotation : car.rotation.y, ['cita', 'contacto'].includes(destination) || ['cita', 'contacto'].includes(currentRoute));
+            if (leavingRecovery) elevator.position.y = -30;
+            if (destination === 'admin') {
+                document.body.classList.add('workshop-entering');
+                await moveCamera({ position: homePosition, look: homeLook }, car.rotation.y);
+                await moveLift(false);
+                host.appendChild(newWorkshop);
+                document.body.classList.add('admin-workshop-page');
+            } else if (leavingAdmin) {
+                await window.closeAdminWorkshop?.();
+                elevator.position.y = -30;
+                camera.position.copy(pose.position);
+                look.copy(pose.look);
+                if (destination === 'home') car.rotation.y = homeRotation;
+                camera.lookAt(look);
+                renderer.render(scene, camera);
+                host.querySelector('.admin-workshop')?.remove();
+                document.body.classList.remove('admin-workshop-page', 'admin-workshop-closing');
+            } else if (enteringRecovery) {
+                await moveCamera({ position: homePosition, look: homeLook }, car.rotation.y);
+                await moveLift(false);
+            } else if (leavingRecovery) {
+                camera.position.copy(pose.position);
+                look.copy(pose.look);
+                if (destination === 'home') car.rotation.y = homeRotation;
+                camera.lookAt(look);
+                await moveLift(true);
+            } else {
+                await moveCamera(pose, destination === 'home' ? homeRotation : car.rotation.y, ['cita', 'contacto'].includes(destination) || ['cita', 'contacto'].includes(currentRoute));
+            }
             oldContent.replaceWith(newContent);
             document.querySelector('header').replaceWith(newHeader);
+            document.querySelector('.site-footer').replaceWith(newFooter);
             document.title = html.title;
             document.querySelector('meta[name="csrf-token"]').content = html.querySelector('meta[name="csrf-token"]').content;
             for (const name of ['session-expires', 'session-role']) {
@@ -388,14 +505,19 @@ function initializeScene() {
             hoodManuallyControlled = false;
             initializeBookingForm();
             initializeVehicles();
+            initializeContactForm();
+            initializeAdminWorkshop();
+            initializePasswordReset();
             updateHoodButton();
             if (destination === 'cita' && engineInsert) setHood(true);
             if (destination === 'home') manualRotation = homeRotation;
-            if (!fromHistory && !queuedHistory) history.pushState(null, '', url);
+            if (!fromHistory && !queuedHistory) history[replaceHistory ? 'replaceState' : 'pushState'](null, '', url);
             window.scrollTo({ top: 0, behavior: 'instant' });
             newContent.getBoundingClientRect();
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             document.body.classList.remove('scene-travelling');
+            document.body.classList.remove('workshop-entering');
+            if (leavingAdmin && destination !== 'admin') await moveLift(true);
             const heading = newContent.querySelector('h1');
             heading?.setAttribute('tabindex', '-1');
             heading?.focus({ preventScroll: true });
@@ -406,6 +528,7 @@ function initializeScene() {
             clearTimeout(timeout);
             busy = false;
             document.body.classList.remove('scene-travelling');
+            document.body.classList.remove('workshop-entering');
             if (queuedHistory) {
                 const next = queuedHistory;
                 queuedHistory = null;
@@ -414,6 +537,10 @@ function initializeScene() {
         }
     }
     window.immersiveNavigate = visit;
+    window.dismissLoginScene = () => {
+        loginReturn = null;
+        document.body.classList.remove('login-scene');
+    };
     window.preparePageExit = async () => {
         if (currentRoute !== 'cita') return;
         document.body.classList.add('scene-travelling');

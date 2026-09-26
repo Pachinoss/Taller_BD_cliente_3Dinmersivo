@@ -16,7 +16,19 @@ class AppointmentService {
             'scr' => ['Sistema SCR / AdBlue', 'Mantenimiento y sustitución del sistema SCR'],
             'egr' => ['Sistema EGR', 'Mantenimiento y sustitución del sistema EGR'],
             'reparacion' => ['Sustitución de piezas', 'Indica qué pieza necesitas revisar o sustituir'],
-            'reprogramacion' => ['Reprogramación', 'Stage 1, 2 y 3; FAP, SCR, EGR y P&B con BFLASH y GENIUS DIMSPORT'],
+            'reprogramacion' => ['Reprogramación', 'Consulta sobre software y electrónica del motor'],
+            'dtc_off' => ['DTC off', 'Consulta sobre gestión de códigos DTC'],
+            'scr_off' => ['SCR off (AdBlue)', 'Consulta sobre sistema SCR / AdBlue'],
+            'dpf_off' => ['DPF off', 'Consulta sobre filtro de partículas'],
+            'egr_off' => ['EGR off', 'Consulta sobre sistema EGR'],
+            'flame' => ['Flame', 'Consulta sobre programación Flame'],
+            'pops_bang' => ['Pops and Bang', 'Consulta sobre programación Pops and Bang'],
+            'cat_off' => ['CAT off', 'Consulta sobre catalizador'],
+            'stage_123' => ['Stage 1, 2 y 3', 'Indica en los detalles qué Stage te interesa'],
+            // Se conservan para mostrar correctamente las citas anteriores.
+            'stage_1' => ['Stage 1', 'Consulta sobre Stage 1'],
+            'stage_2' => ['Stage 2', 'Consulta sobre Stage 2'],
+            'stage_3' => ['Stage 3', 'Consulta sobre Stage 3'],
             'multimedia' => ['Radio y cámara trasera', 'Cambio del sistema de radio e instalación de cámara trasera'],
             'iluminacion' => ['Faros y bombillas', 'Cambio de bombillas, reglaje y pulido de faros'],
             'escobillas' => ['Escobillas', 'Cambio de escobillas limpiaparabrisas'],
@@ -29,6 +41,10 @@ class AppointmentService {
 
     public static function accepts($service): bool {
         return is_string($service) && array_key_exists($service, self::options());
+    }
+
+    public static function isReprogramming(array $services): bool {
+        return (bool) array_intersect($services, [...self::groups()['Reprogramaciones'], 'stage_1', 'stage_2', 'stage_3']);
     }
 
     public static function selection($value): ?array {
@@ -47,7 +63,8 @@ class AppointmentService {
         return [
             'Mantenimiento y motor' => ['mantenimiento', 'motor', 'correas', 'fap', 'scr', 'egr', 'embrague', 'reparacion'],
             'Seguridad y rodaje' => ['frenos', 'neumaticos', 'suspension', 'iluminacion', 'escobillas', 'bateria'],
-            'Tecnología y confort' => ['diagnostico', 'climatizacion', 'multimedia', 'reprogramacion'],
+            'Tecnología y confort' => ['diagnostico', 'climatizacion', 'multimedia'],
+            'Reprogramaciones' => ['reprogramacion', 'dtc_off', 'scr_off', 'dpf_off', 'egr_off', 'flame', 'pops_bang', 'cat_off', 'stage_123'],
             'ITV y otros servicios' => ['pre_itv', 'itv', 'matriculas', 'otro'],
         ];
     }

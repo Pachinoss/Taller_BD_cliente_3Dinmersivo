@@ -6,14 +6,14 @@ class Appointment {
         $this->conn = $db;
     }
 
-    public function create(int $userId, int $vehicleId, string $dateTime, string $service, string $description = '', ?float $latitude = null, ?float $longitude = null): void {
-        $stmt = $this->conn->prepare("INSERT INTO citas (usuario_id, vehiculo_id, fecha_cita, servicio, descripcion, latitud, longitud, estado) VALUES (?, ?, ?, ?, ?, ?, ?, 'pendiente')");
-        $stmt->execute([$userId, $vehicleId, $dateTime, $service, $description, $latitude, $longitude]);
+    public function create(int $userId, int $vehicleId, string $dateTime, string $service, string $description = '', ?float $latitude = null, ?float $longitude = null, bool $reprogrammingAccepted = false): void {
+        $stmt = $this->conn->prepare("INSERT INTO citas (usuario_id, vehiculo_id, fecha_cita, servicio, descripcion, latitud, longitud, aviso_reprogramacion_aceptado_en, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pendiente')");
+        $stmt->execute([$userId, $vehicleId, $dateTime, $service, $description, $latitude, $longitude, $reprogrammingAccepted ? date('Y-m-d H:i:s') : null]);
     }
 
     public function forAdmin(): array {
         $stmt = $this->conn->query(
-            'SELECT c.id, c.fecha_cita, c.servicio, c.descripcion, c.latitud, c.longitud, c.estado, c.cancelada_por,
+            'SELECT c.id, c.fecha_cita, c.servicio, c.descripcion, c.latitud, c.longitud, c.aviso_reprogramacion_aceptado_en, c.estado, c.cancelada_por,
                     u.nombre, u.telefono, u.email,
                     v.marca, v.modelo, v.matricula, v.km_actual
              FROM citas c
@@ -38,7 +38,13 @@ class Appointment {
     }
 
     public function cancelByAdmin(int $id): bool {
-        $stmt = $this->conn->prepare("UPDATE citas SET estado = 'cancelada', cancelada_por = 'admin' WHERE id = ? AND estado = 'pendiente'");
+        $stmt = $this->conn->prepare("UPDATE citas SET estado = 'cancelada', cancelada_por = 'admin' WHERE id = ? AND estado IN ('pendiente', 'confirmada')");
+        $stmt->execute([$id]);
+        return $stmt->rowCount() === 1;
+    }
+
+    public function confirmByAdmin(int $id): bool {
+        $stmt = $this->conn->prepare("UPDATE citas SET estado = 'confirmada', recordatorio_enviado = 0 WHERE id = ? AND estado = 'pendiente' AND fecha_cita > CURRENT_TIMESTAMP");
         $stmt->execute([$id]);
         return $stmt->rowCount() === 1;
     }
@@ -67,7 +73,7 @@ class Appointment {
              FROM citas c
              INNER JOIN usuarios u ON u.id = c.usuario_id
              INNER JOIN vehiculos v ON v.id = c.vehiculo_id AND v.usuario_id = u.id
-             WHERE c.estado = 'pendiente' AND c.recordatorio_enviado = 0
+             WHERE c.estado = 'confirmada' AND c.recordatorio_enviado = 0
                AND c.fecha_cita >= ? AND c.fecha_cita < ?
              ORDER BY c.fecha_cita"
         );

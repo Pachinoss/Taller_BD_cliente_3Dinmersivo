@@ -8,7 +8,7 @@ class DtcController {
         }
         try {
             $result = (new DtcCatalog())->lookup($code);
-            (new DtcQuery((new Database())->getConnection()))->record((int) $_SESSION['user_id'], $result['code']);
+            if ($result['known']) (new DtcQuery((new Database())->getConnection()))->record((int) $_SESSION['user_id'], $result['code']);
             echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         } catch (InvalidArgumentException $error) {
             AuthController::reply($error->getMessage(), 422);

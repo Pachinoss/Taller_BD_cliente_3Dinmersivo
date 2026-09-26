@@ -66,9 +66,10 @@ TEXT;
         if (!$result['in_scope']) return ['text' => 'Puedo ayudarte con JADRIAN Motor Performance: tu cuenta, vehículos, citas o dudas sobre nuestra web. ¿Qué necesitas del taller?', 'link' => null];
         $answer = trim($result['answer']);
         if ($answer === '' || mb_strlen($answer) > 3000) throw new RuntimeException('Respuesta local incompleta');
-        $links = ['cita' => ['Solicitar cita', '/Taller_BD_cliente/cita'], 'vehicles' => ['Abrir mi panel', '/Taller_BD_cliente/vehicles'],
-            'register' => ['Crear mi cuenta', '/Taller_BD_cliente/register'], 'contacto' => ['Contactar con el taller', '/Taller_BD_cliente/contacto'],
-            'privacidad' => ['Política de privacidad', '/Taller_BD_cliente/privacidad'], 'phone' => ['Llamar al taller', 'tel:+34919515580']];
+        $base = function_exists('app_url') ? app_url() : '/';
+        $links = ['cita' => ['Solicitar cita', $base . 'cita'], 'vehicles' => ['Abrir mi panel', $base . 'vehicles'],
+            'register' => ['Crear mi cuenta', $base . 'register'], 'contacto' => ['Contactar con el taller', $base . 'contacto'],
+            'privacidad' => ['Política de privacidad', $base . 'privacidad'], 'phone' => ['Llamar al taller', 'tel:+34919515580']];
         return ['text' => $answer, 'link' => $links[$result['action']] ?? null];
     }
 }

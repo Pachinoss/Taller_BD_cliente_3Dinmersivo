@@ -12,8 +12,9 @@ if ($path === '/') {
     exit;
 }
 if (!str_starts_with($path, $prefix)) {
-    http_response_code(404);
-    exit('No encontrado');
+    $_SERVER['REQUEST_URI'] = $prefix . '404';
+    require $root . '/index.php';
+    exit;
 }
 $relative = substr($path, strlen($prefix));
 if (preg_match('~(?:^|/)[.]|\\\\|\x00~', $relative)) {
@@ -31,7 +32,8 @@ if (($relative === 'pruebas.html' || $publicAsset) && isset($types[$extension]) 
     exit;
 }
 if (preg_match('~^(?:app|config|bin|tests|SQL|docs|public|img)(?:/|$)~i', $relative) || ($extension !== '' && $relative !== 'index.php')) {
-    http_response_code(404);
-    exit('No encontrado');
+    $_SERVER['REQUEST_URI'] = $prefix . '404';
+    require $root . '/index.php';
+    exit;
 }
 require $root . '/index.php';

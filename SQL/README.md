@@ -4,9 +4,9 @@ Base de datos actual: `motor_performance_v2`. Scripts para **MySQL 8.0**, contra
 
 ## Instalación desde cero
 
-Importar **solo `00_instalacion_completa.sql`**, desde phpMyAdmin, MySQL Workbench o la consola MySQL. Crea la base de datos y las cuatro tablas con la estructura final, sin usuarios de ejemplo ni contraseñas.
+Importar **solo `00_instalacion_completa.sql`**, desde phpMyAdmin, MySQL Workbench o la consola MySQL. Crea la base de datos y las tablas con la estructura final, sin usuarios de ejemplo ni contraseñas.
 
-Alternativamente, para recorrer los cambios en orden, ejecutar **01 → 02 → 03 → 04 → 05 → 08**. No es necesario ejecutar ambas vías.
+Alternativamente, para recorrer los cambios en orden, ejecutar **01 → 02 → 03 → 04 → 05 → 08 → 09 → 10**. No es necesario ejecutar ambas vías.
 
 ## Archivos
 
@@ -19,18 +19,20 @@ Alternativamente, para recorrer los cambios en orden, ejecutar **01 → 02 → 0
 | `04_catalogo_hibrido.sql` | Caché local de la API y ampliación de marca/modelo a 150 caracteres. |
 | `05_origen_cancelacion.sql` | Identifica cancelaciones del administrador o del cliente. |
 | `08_consultas_dtc.sql` | Guarda y sincroniza con administración los códigos DTC consultados por clientes. |
+| `09_recuperacion_password.sql` | Guarda enlaces de recuperación de contraseña de un solo uso. |
+| `10_aviso_reprogramacion.sql` | Registra la aceptación del aviso de reprogramación en cada cita afectada. |
 | `06_vaciar_tablas_y_reiniciar_ids.sql` | Borra usuarios, vehículos, citas y consultas DTC y establece el siguiente ID en 1. Conserva el catálogo. |
 | `07_comprobar_estado.sql` | Muestra cantidades, contadores y estructura, sin modificar datos. |
 
 ## Actualizar una instalación existente
 
-Con las tres tablas base ya creadas, ejecutar **02 → 03 → 04 → 05 → 08**. Los añadidos comprueban si la columna existe y las tablas auxiliares se crean solo si faltan. Se pueden volver a ejecutar estas migraciones sobre el esquema de este proyecto. `CREATE TABLE IF NOT EXISTS` del archivo 00 no actualiza columnas de tablas existentes.
+Con las tres tablas base ya creadas, ejecutar **02 → 03 → 04 → 05 → 08 → 09 → 10**. Los añadidos comprueban si la columna existe y las tablas auxiliares se crean solo si faltan. Se pueden volver a ejecutar estas migraciones sobre el esquema de este proyecto. `CREATE TABLE IF NOT EXISTS` del archivo 00 no actualiza columnas de tablas existentes.
 
 Si el alojamiento no permite `CREATE DATABASE`, crear/seleccionar la base de datos desde su panel y adaptar `USE` en los archivos. Mantener el mismo nombre en `.env`. Estos archivos usan `utf8mb4_0900_ai_ci`, como la base actual; esa intercalación requiere MySQL 8 y no es directamente compatible con MariaDB.
 
 ## Vaciado solicitado
 
-El archivo **06 se ejecuta por separado**, nunca como parte de una instalación o actualización normal. Exportar primero una copia de estructura y datos, suspender el uso de la aplicación y detener la ejecución ante cualquier error. El borrado de las cuatro tablas de datos se realiza en una transacción; los cambios de contador posteriores son operaciones DDL y no se pueden revertir con `ROLLBACK`.
+El archivo **06 se ejecuta por separado**, nunca como parte de una instalación o actualización normal. Exportar primero una copia de estructura y datos, suspender el uso de la aplicación y detener la ejecución ante cualquier error. El borrado de las tablas de datos se realiza en una transacción; los cambios de contador posteriores son operaciones DDL y no se pueden revertir con `ROLLBACK`.
 
 Los ID automáticos nuevos comienzan en **1**. La caché del catálogo no tiene contador y se conserva. El borrado no crea ninguna cuenta de cliente.
 

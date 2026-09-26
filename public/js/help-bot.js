@@ -49,7 +49,7 @@ if (typeof document !== 'undefined') {
             const timeout = setTimeout(() => controller.abort(), 95000);
             let response;
             try {
-                response = await fetch('/Taller_BD_cliente/api/assistant', {
+                response = await fetch((window.APP_BASE_PATH || '/') + 'api/assistant', {
                     method: 'POST', signal: controller.signal,
                     headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content },
                     body: JSON.stringify({ message, history: history.slice(-6) })

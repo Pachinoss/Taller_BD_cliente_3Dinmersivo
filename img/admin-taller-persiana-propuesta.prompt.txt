@@ -1,0 +1,10 @@
+Herramienta: generador de imágenes integrado (image_gen).
+Propuesta visual estática; pendiente de aprobación e integración de movimiento.
+
+Use case: stylized-concept.
+Asset type: cinematic full-screen background proposal for the administrator dashboard of JADRIAN MOTOR PERFORMANCE automotive workshop, landscape 16:9.
+Primary request: immersive photorealistic 3D-rendered car repair workshop seen straight through its wide industrial entrance as the roller shutter is rising. Capture the shutter almost fully raised, with a narrow band of realistic graphite metal slats across the top and metal side guides framing the scene. This is one still keyframe for a future animated entrance.
+Scene: professional immaculate but believable car repair garage with deep architectural perspective, two service bays, one dark metallic sports sedan on a red automotive lift on the left, a silver performance coupe parked on the right, organized red tool cabinets and diagnostic station along the side walls, workshop ceiling strip lights. Broad unobstructed central aisle leading to the far wall, realistic polished concrete floor with restrained reflections. Entrance threshold visible in foreground.
+Style: premium architectural automotive CGI, physically plausible materials, detailed metal, cinematic depth, rectilinear wide-angle lens at standing eye level, balanced perspective, impressive but realistic scale.
+Lighting and palette: charcoal black and graphite with restrained vivid red accents matching a red-and-black performance car website. White overhead lighting, gentle red accent lighting along side walls, stable soft illumination, no fog or glare. Central area slightly darker and visually quiet to accommodate future dashboard cards without rendering any cards.
+Constraints: no people, no text, no logos, no UI, no watermark, no collage, no excessive neon. Full bleed landscape image. The roller shutter and opening must be architecturally credible. Create a beautiful reviewable concept, not a screenshot of an app.

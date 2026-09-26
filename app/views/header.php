@@ -5,11 +5,17 @@
   <meta name="csrf-token" content="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES) ?>">
   <meta name="session-expires" content="<?= isset($_SESSION['authenticated_at']) ? (int) $_SESSION['authenticated_at'] + SessionPolicy::LIFETIME : 0 ?>">
   <meta name="session-role" content="<?= !empty($_SESSION['is_admin']) ? 'admin' : 'client' ?>">
+  <meta name="app-base-path" content="<?= htmlspecialchars(app_base_path(), ENT_QUOTES) ?>">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <?php if (($action ?? '') === 'restablecer'): ?><meta name="referrer" content="no-referrer"><?php endif; ?>
   <meta name="description" content="Motor Performance: mantenimiento, diagnóstico y reparación de vehículos con cita online.">
   <title><?php echo $pageTitle ?? 'Motor Performance | Experiencia 3D'; ?></title>
   <link rel="icon" type="image/png" href="/Taller_BD_cliente/img/Logo.png">
+  <link rel="preload" as="image" href="/Taller_BD_cliente/img/Logo.png">
   <link rel="stylesheet" href="/Taller_BD_cliente/public/css/style.css">
+  <?php if (($action ?? '') === 'admin'): ?>
+  <link rel="preload" as="image" href="/Taller_BD_cliente/img/admin-taller-persiana.webp">
+  <?php endif; ?>
   <script type="importmap">
     {
       "imports": {
@@ -18,8 +24,9 @@
       }
     }
   </script>
+  <script>window.APP_BASE_PATH = <?= json_encode(app_base_path(), JSON_UNESCAPED_SLASHES) ?>;</script>
 </head>
-<body>
+<body<?= ($action ?? '') === 'admin' ? ' class="admin-workshop-page"' : '' ?>>
   <div id="login-modal" class="modal hidden">
     <div class="modal-content">
       <button class="close-btn" aria-label="Cerrar" onclick="hideAuth('login')">×</button>
@@ -30,11 +37,21 @@
         <label for="login-pass">Contraseña</label>
         <input type="password" id="login-pass" autocomplete="current-password" placeholder="Contraseña" required>
         <button type="submit" class="btn primary">Entrar</button>
+        <a class="auth-recovery-link" href="/Taller_BD_cliente/recuperar">¿Olvidaste tu contraseña?</a>
       </form>
     </div>
   </div>
 
-  <div id="stage" aria-hidden="true"></div><div class="grain"></div>
+  <div id="stage" aria-hidden="true">
+    <?php $shutterClass = 'car-shutter-backdrop'; include __DIR__ . '/shutter.php'; ?>
+    <?php if (($action ?? '') === 'admin'): ?>
+    <div class="admin-workshop">
+      <img class="admin-workshop-image" src="/Taller_BD_cliente/img/admin-taller-persiana.webp" alt="" fetchpriority="high">
+      <div class="admin-workshop-shade"></div>
+      <?php $shutterClass = 'admin-workshop-shutter'; include __DIR__ . '/shutter.php'; ?>
+    </div>
+    <?php endif; ?>
+  </div><div class="grain"></div>
   <header>
     <a class="brand" href="/Taller_BD_cliente/"><img class="brand-logo" src="/Taller_BD_cliente/img/Logo.png" alt="" width="44" height="44"><span class="brand-wordmark">MOTOR <span>PERFORMANCE</span></span></a>
     <div class="header-actions">

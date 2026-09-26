@@ -9,22 +9,22 @@
     setTimeout(() => {
         document.querySelectorAll('.whatsapp-float, .help-bot-toggle').forEach(button => button.classList.add('show'));
     }, 2000);
-    const base = '/Taller_BD_cliente/';
+    const base = window.APP_BASE_PATH || '/';
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let navigationTimer;
     let navigating = false;
-    async function navigate(url) {
+    async function navigate(url, replace = false) {
         if (navigating) return;
         navigating = true;
         try {
-            if (window.immersiveNavigate && await window.immersiveNavigate(url)) {
+            if (window.immersiveNavigate && await window.immersiveNavigate(url, false, replace)) {
                 navigating = false;
                 return;
             }
         } catch (error) { console.warn('Navegación 3D no disponible', error); }
         await window.preparePageExit?.();
         document.body.classList.add('page-leaving');
-        navigationTimer = setTimeout(() => location.assign(url), reducedMotion.matches ? 0 : 430);
+        navigationTimer = setTimeout(() => replace ? location.replace(url) : location.assign(url), reducedMotion.matches ? 0 : 430);
     }
     document.addEventListener('click', async event => {
         const link = event.target.closest('a[href]');
@@ -34,7 +34,9 @@
         if (url.origin !== location.origin || !url.pathname.startsWith(base)) return;
         if (document.body.classList.contains('login-open')) {
             event.preventDefault();
-            await window.hideAuth('login');
+            const goingToRecovery = ['recuperar', 'restablecer'].includes(url.pathname.slice(base.length).replace(/\/$/, ''));
+            if (goingToRecovery) document.body.classList.add('scene-travelling');
+            await window.hideAuth('login', !goingToRecovery);
             if (url.pathname === location.pathname && url.search === location.search) {
                 if (url.hash) {
                     history.pushState(null, '', url.href);
@@ -117,14 +119,15 @@
             }
         }
     };
-    window.hideAuth = async type => {
+    window.hideAuth = async (type, restoreScene = true) => {
         ++authVersion;
         document.getElementById(type + '-modal')?.classList.add('hidden');
         if (type === 'login') {
             if (closingTask) return closingTask;
             closingTask = (async () => {
                 await openingTask;
-                await window.restoreLoginScene?.();
+                if (restoreScene) await window.restoreLoginScene?.();
+                else window.dismissLoginScene?.();
                 document.body.classList.remove('login-open');
             })();
             try { await closingTask; } finally { closingTask = null; }
@@ -188,23 +191,33 @@
     });
     bind('login-form', async () => {
         await request('login', { email: value('login-email').trim(), password: value('login-pass') });
-        navigate(base + 'vehicles');
+        await navigate(base + 'vehicles');
     });
     bind('footer-login-form', async () => {
         const username = value('footer-login-user').trim();
         const password = value('footer-login-pass');
         if (username === 'admin') {
             await request('adminLogin', { username, password });
-            navigate(base + 'admin');
+            await navigate(base + 'admin');
             return;
         }
         await request('login', { email: username, password });
-        navigate(base + 'vehicles');
+        await navigate(base + 'vehicles');
     });
     document.addEventListener('click', async event => {
-        if (!event.target.closest('#logout-button')) return;
-        try { await request('logout', {}); location.reload(); }
-        catch (error) { window.showToast(error.message, true); }
+        const button = event.target.closest('#logout-button');
+        if (!button || button.disabled) return;
+        button.disabled = true;
+        try {
+            await request('logout', {});
+            clearTimeout(sessionTimer);
+            document.querySelector('meta[name="session-expires"]').content = '0';
+            await navigate(base, true);
+        }
+        catch (error) {
+            button.disabled = false;
+            window.showToast(error.message, true);
+        }
     });
     let sessionTimer;
     window.syncSessionExpiry = () => {
@@ -221,6 +234,11 @@
     window.syncSessionExpiry();
     const loginRequest = new URLSearchParams(location.search);
     if (['login', 'footer-login'].includes(loginRequest.get('login'))) {
+        // Consume la petición de acceso: recargar no debe abrir otra vez el modal.
+        const cleanUrl = new URL(location.href);
+        cleanUrl.searchParams.delete('login');
+        cleanUrl.searchParams.delete('expired');
+        history.replaceState(history.state, '', cleanUrl.href);
         window.showAuth(loginRequest.get('login'));
         if (loginRequest.has('expired')) window.showToast('Tu sesión ha caducado. Inicia sesión de nuevo.');
     }

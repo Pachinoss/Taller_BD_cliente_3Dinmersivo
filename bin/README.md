@@ -20,4 +20,4 @@ En el servidor debe programarse una ejecución diaria. Ejemplo de cron a las 09:
 0 9 * * * /usr/bin/php /ruta-del-proyecto/bin/send_appointment_reminders.php >> /ruta-segura/recordatorios.log 2>&1
 ```
 
-El servidor PHP debe tener configurado un transporte de correo válido para que `mail()` pueda entregar los mensajes. En producción conviene usar el PHP y las rutas absolutas proporcionadas por el alojamiento.
+El envío utiliza PHPMailer con SMTP autenticado. Instalar dependencias con `composer install --no-dev` y configurar `SMTP_HOST`, `SMTP_PORT`, `SMTP_ENCRYPTION`, `SMTP_USER`, `SMTP_PASS` y `MAIL_FROM` en `.env`. En producción conviene usar el PHP y las rutas absolutas proporcionadas por el alojamiento.

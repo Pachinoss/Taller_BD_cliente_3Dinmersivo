@@ -1,5 +1,5 @@
--- ALTERNATIVA para una instalación nueva: equivale a ejecutar 01 a 05 y 08.
--- No actualiza columnas de tablas preexistentes; para ellas usar 02 a 05 y 08.
+-- ALTERNATIVA para una instalación nueva: equivale a ejecutar 01 a 05 y 08 a 10.
+-- No actualiza columnas de tablas preexistentes; para ellas usar 02 a 05 y 08 a 10.
 -- Instalación nueva: crea la base de datos sin borrar una existente.
 CREATE DATABASE IF NOT EXISTS `motor_performance_v2`
   CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
@@ -14,6 +14,18 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   `telefono` VARCHAR(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `password_resets` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `usuario_id` INT NOT NULL,
+  `token_hash` CHAR(64) NOT NULL,
+  `expires_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `usuario_id` (`usuario_id`),
+  UNIQUE KEY `token_hash` (`token_hash`),
+  KEY `expires_at` (`expires_at`),
+  CONSTRAINT `password_resets_usuario_fk` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE IF NOT EXISTS `vehiculos` (
@@ -42,6 +54,7 @@ CREATE TABLE IF NOT EXISTS `citas` (
   `longitud` DECIMAL(10,7) DEFAULT NULL,
   `recordatorio_enviado` TINYINT(1) NOT NULL DEFAULT 0,
   `cancelada_por` VARCHAR(10) DEFAULT NULL,
+  `aviso_reprogramacion_aceptado_en` DATETIME DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `usuario_id` (`usuario_id`),
   KEY `vehiculo_id` (`vehiculo_id`),

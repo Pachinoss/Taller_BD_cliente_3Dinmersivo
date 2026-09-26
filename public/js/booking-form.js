@@ -73,9 +73,22 @@ form.addEventListener('submit', async event => {
         errorBox.hidden = false;
         return;
     }
+    const needsReprogrammingNotice = selected.some(item => item.dataset.reprogramming === 'true');
+    if (needsReprogrammingNotice) {
+        const dialog = document.getElementById('reprogramming-confirm');
+        if (!dialog?.showModal) {
+            errorBox.textContent = 'No se pudo mostrar el aviso de reprogramación. Actualiza el navegador e inténtalo de nuevo.';
+            errorBox.hidden = false;
+            return;
+        }
+        dialog.returnValue = 'cancel';
+        const accepted = new Promise(resolve => dialog.addEventListener('close', () => resolve(dialog.returnValue === 'accept'), { once: true }));
+        dialog.showModal();
+        if (!await accepted) return;
+    }
     button.disabled = true;
     try {
-        await window.apiRequest('appointments', { vehiculo_id: vehicle.value, fecha: date.value, hora: time.value, servicios: selected.map(item => item.value), descripcion: description.value.trim(), ...(coordinates || {}) });
+        await window.apiRequest('appointments', { vehiculo_id: vehicle.value, fecha: date.value, hora: time.value, servicios: selected.map(item => item.value), descripcion: description.value.trim(), aviso_reprogramacion_aceptado: needsReprogrammingNotice, ...(coordinates || {}) });
         coordinates = null;
         locationGeneration++;
         form.reset();

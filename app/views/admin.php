@@ -4,6 +4,9 @@ $appointmentCount = count($adminAppointments);
 $pendingCount = count(array_filter($adminAppointments, static fn($appointment) => ($appointment['estado'] ?? '') === 'pendiente'));
 $dtcCount = count($adminDtcQueries);
 $dtcCatalog = new DtcCatalog();
+$archiveBefore = (new DateTimeImmutable('-7 days'))->format('Y-m-d H:i:s');
+$activeDtcQueries = array_values(array_filter($adminDtcQueries, static fn($query) => $query['consultado_en'] >= $archiveBefore));
+$archivedDtcQueries = array_values(array_filter($adminDtcQueries, static fn($query) => $query['consultado_en'] < $archiveBefore));
 ?>
 <main class="admin-page">
   <section class="admin-hero">
@@ -28,7 +31,13 @@ $dtcCatalog = new DtcCatalog();
           <div><span class="appointment-id">Cita #<?= (int) $appointment['id'] ?></span><h2><?= htmlspecialchars($service[0], ENT_QUOTES) ?></h2></div>
           <div class="appointment-admin-actions">
             <span class="appointment-status status-<?= htmlspecialchars($appointment['estado'] ?? 'pendiente', ENT_QUOTES) ?>"><?= htmlspecialchars(ucfirst($appointment['estado'] ?? 'pendiente'), ENT_QUOTES) ?></span>
+            <?php if ($appointment['aviso_reprogramacion_aceptado_en']): ?>
+              <span class="appointment-reprogramming-ack" title="Aviso de reprogramación aceptado por el cliente">Aviso aceptado · <?= htmlspecialchars((new DateTimeImmutable($appointment['aviso_reprogramacion_aceptado_en']))->format('d/m/Y H:i'), ENT_QUOTES) ?></span>
+            <?php endif; ?>
             <?php if (($appointment['estado'] ?? '') === 'pendiente'): ?>
+              <button type="button" class="btn primary appointment-confirm" data-confirm-appointment="<?= (int) $appointment['id'] ?>">Confirmar cita</button>
+            <?php endif; ?>
+            <?php if (in_array($appointment['estado'] ?? '', ['pendiente', 'confirmada'], true)): ?>
               <button type="button" class="btn appointment-cancel" data-cancel-appointment="<?= (int) $appointment['id'] ?>">Cancelar cita</button>
             <?php elseif (($appointment['estado'] ?? '') === 'cancelada' && ($appointment['cancelada_por'] ?? '') === 'admin'): ?>
               <button type="button" class="btn appointment-cancel" data-delete-appointment="<?= (int) $appointment['id'] ?>">Borrar cita</button>
@@ -47,24 +56,20 @@ $dtcCatalog = new DtcCatalog();
   <?php endif; ?>
   <section class="admin-dtc-section" aria-labelledby="admin-dtc-title">
     <div class="admin-section-heading"><span class="kicker">Diagnóstico conectado</span><h2 id="admin-dtc-title">Consultas DTC de clientes</h2><p>Los códigos aparecen aquí en cuanto el cliente los consulta desde su panel.</p></div>
-    <?php if (!$adminDtcQueries): ?>
-      <div class="admin-dtc-empty">Todavía no se ha consultado ningún código DTC.</div>
+    <?php if (!$activeDtcQueries): ?>
+      <div class="admin-dtc-empty"><?= $archivedDtcQueries ? 'No hay consultas DTC recientes. Las anteriores están en el archivo.' : 'Todavía no se ha consultado ningún código DTC.' ?></div>
     <?php else: ?>
-      <div class="admin-dtc-grid">
-        <?php foreach ($adminDtcQueries as $query):
-          $diagnosis = $dtcCatalog->lookup($query['codigo']);
-          $consultedAt = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $query['consultado_en']);
-        ?>
-          <article class="admin-dtc-card">
-            <header><span class="admin-dtc-code"><?= htmlspecialchars($diagnosis['code'], ENT_QUOTES) ?></span><time datetime="<?= htmlspecialchars($query['consultado_en'], ENT_QUOTES) ?>"><?= $consultedAt ? $consultedAt->format('d/m/Y · H:i') : htmlspecialchars($query['consultado_en'], ENT_QUOTES) ?></time></header>
-            <h3><?= htmlspecialchars($diagnosis['meaning'], ENT_QUOTES) ?></h3>
-            <p class="admin-dtc-client"><strong><?= htmlspecialchars($query['nombre'], ENT_QUOTES) ?></strong><br><a href="tel:<?= htmlspecialchars($query['telefono'], ENT_QUOTES) ?>"><?= htmlspecialchars($query['telefono'], ENT_QUOTES) ?></a> · <a href="mailto:<?= htmlspecialchars($query['email'], ENT_QUOTES) ?>"><?= htmlspecialchars($query['email'], ENT_QUOTES) ?></a></p>
-            <p><span>Vehículos</span><?= htmlspecialchars($query['vehiculos'] ?: 'Sin vehículo registrado', ENT_QUOTES) ?></p>
-            <p><span>Diagnóstico inicial</span><?= htmlspecialchars($diagnosis['recommendation'], ENT_QUOTES) ?></p>
-          </article>
-        <?php endforeach; ?>
+      <div class="admin-dtc-grid<?= count($activeDtcQueries) > 6 ? ' is-compact' : '' ?>">
+        <?php foreach ($activeDtcQueries as $query) include __DIR__ . '/admin-dtc-card.php'; ?>
       </div>
     <?php endif; ?>
+    <details class="admin-dtc-archive" <?= $archivedDtcQueries ? '' : 'hidden' ?>>
+      <summary>Archivo DTC · <span class="admin-dtc-archive-count"><?= count($archivedDtcQueries) ?></span> consulta(s) de más de 7 días</summary>
+      <p>Las consultas se archivan automáticamente a los siete días. Puedes revisarlas y eliminarlas desde aquí.</p>
+      <div class="admin-dtc-grid is-compact">
+        <?php foreach ($archivedDtcQueries as $query) include __DIR__ . '/admin-dtc-card.php'; ?>
+      </div>
+    </details>
   </section>
   <dialog id="admin-delete-confirm" class="dashboard-confirm" aria-labelledby="admin-delete-title" aria-describedby="admin-delete-description">
     <form method="dialog">
@@ -74,6 +79,17 @@ $dtcCatalog = new DtcCatalog();
       <div class="dashboard-confirm-actions">
         <button class="btn" value="cancel" autofocus>Volver</button>
         <button class="btn primary" value="delete">Borrar definitivamente</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="admin-dtc-delete-confirm" class="dashboard-confirm" aria-labelledby="admin-dtc-delete-title" aria-describedby="admin-dtc-delete-description">
+    <form method="dialog">
+      <span class="kicker">Motor Performance · Administración</span>
+      <h2 id="admin-dtc-delete-title">Eliminar consulta DTC</h2>
+      <p id="admin-dtc-delete-description">La consulta se borrará definitivamente de la base de datos. Esta acción no se puede deshacer.</p>
+      <div class="dashboard-confirm-actions">
+        <button class="btn" value="cancel" autofocus>Volver</button>
+        <button class="btn primary" value="delete">Eliminar definitivamente</button>
       </div>
     </form>
   </dialog>

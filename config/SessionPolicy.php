@@ -8,7 +8,7 @@ class SessionPolicy {
         $parent = session_save_path() ?: sys_get_temp_dir();
         // Apache y el servidor de pruebas pueden ejecutarse con usuarios distintos.
         $path = $parent . '/motor-performance-sessions-' . substr(hash('sha256', __DIR__ . PHP_SAPI), 0, 16);
-        if (!is_dir($path) && !mkdir($path, 0700, true) && !is_dir($path)) {
+        if (!is_dir($path) && !@mkdir($path, 0700, true) && !is_dir($path)) {
             throw new RuntimeException('No se pudo preparar el almacenamiento de sesiones');
         }
         session_save_path($path);

@@ -1,6 +1,68 @@
-document.getElementById('stage')?.classList.add('legal-stage');
+let disposeWorkshop = () => {};
+export function initializeAdminWorkshop() {
+    disposeWorkshop();
+    const workshop = document.querySelector('.admin-workshop');
+    if (!workshop) {
+        window.closeAdminWorkshop = undefined;
+        disposeWorkshop = () => {};
+        return;
+    }
+    const listeners = new AbortController();
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointer = matchMedia('(pointer: fine)');
+    let pointerFrame = 0;
+    const resetView = () => {
+        cancelAnimationFrame(pointerFrame);
+        pointerFrame = 0;
+        workshop.style.setProperty('--workshop-x', '0px');
+        workshop.style.setProperty('--workshop-y', '0px');
+    };
+    window.closeAdminWorkshop = async () => {
+        const shutter = workshop.querySelector('.admin-workshop-shutter');
+        const from = getComputedStyle(shutter).transform;
+        shutter.getAnimations().forEach(animation => animation.cancel());
+        shutter.style.animation = 'none';
+        shutter.style.transform = 'translateY(0)';
+        document.body.classList.add('admin-workshop-closing');
+        if (reducedMotion.matches || !shutter.animate) return;
+        await shutter.animate(
+            [{ transform: from }, { transform: 'translateY(0)' }],
+            { duration: 650, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' }
+        ).finished.catch(() => {});
+    };
+    window.addEventListener('pointermove', event => {
+        if (reducedMotion.matches || !finePointer.matches || pointerFrame) return;
+        pointerFrame = requestAnimationFrame(() => {
+            workshop.style.setProperty('--workshop-x', `${(event.clientX / innerWidth - .5) * -14}px`);
+            workshop.style.setProperty('--workshop-y', `${(event.clientY / innerHeight - .5) * -10}px`);
+            pointerFrame = 0;
+        });
+    }, { passive: true, signal: listeners.signal });
+    document.documentElement.addEventListener('pointerleave', resetView, { signal: listeners.signal });
+    window.addEventListener('blur', resetView, { signal: listeners.signal });
+    reducedMotion.addEventListener('change', resetView, { signal: listeners.signal });
+    disposeWorkshop = () => { listeners.abort(); resetView(); };
+}
 
 let confirmationTimer;
+document.addEventListener('click', async event => {
+    const button = event.target.closest('[data-confirm-appointment]');
+    if (!button || button.disabled) return;
+    const card = button.closest('.appointment-admin-card');
+    const actions = card.querySelectorAll('button');
+    actions.forEach(action => { action.disabled = true; });
+    try {
+        const result = await window.apiRequest('adminAppointments', { id: Number(button.dataset.confirmAppointment), action: 'confirm' }, 'PUT');
+        const status = card.querySelector('.appointment-status');
+        status.textContent = 'Confirmada';
+        status.className = 'appointment-status status-confirmada';
+        const counter = document.getElementById('admin-pending-count');
+        counter.textContent = String(Math.max(0, Number(counter.textContent) - 1));
+        button.remove();
+        window.showToast(result.message);
+    } catch (error) { window.showToast(error.message, true); }
+    finally { actions.forEach(action => { action.disabled = false; }); }
+});
 document.addEventListener('click', async event => {
     const button = event.target.closest('[data-cancel-appointment]');
     if (!button || button.disabled) return;
@@ -20,9 +82,13 @@ document.addEventListener('click', async event => {
         return;
     }
     button.disabled = true;
+    const card = button.closest('.appointment-admin-card');
+    const actions = card.querySelectorAll('button');
+    actions.forEach(action => { action.disabled = true; });
+    const wasPending = card.querySelector('.appointment-status').classList.contains('status-pendiente');
     try {
         const result = await window.apiRequest('adminAppointments', { id: Number(button.dataset.cancelAppointment) }, 'PUT');
-        const card = button.closest('.appointment-admin-card');
+        card.querySelector('[data-confirm-appointment]')?.remove();
         const status = card.querySelector('.appointment-status');
         status.textContent = 'Cancelada';
         status.className = 'appointment-status status-cancelada';
@@ -34,7 +100,7 @@ document.addEventListener('click', async event => {
         button.textContent = 'Borrar cita';
         button.disabled = false;
         const counter = document.getElementById('admin-pending-count');
-        counter.textContent = String(Math.max(0, Number(counter.textContent) - 1));
+        if (wasPending) counter.textContent = String(Math.max(0, Number(counter.textContent) - 1));
         window.showToast(result.message);
     } catch (error) {
         button.disabled = false;
@@ -42,6 +108,7 @@ document.addEventListener('click', async event => {
         button.textContent = 'Cancelar cita';
         window.showToast(error.message, true);
     }
+    finally { actions.forEach(action => { action.disabled = false; }); }
 });
 
 document.addEventListener('click', async event => {
@@ -66,6 +133,35 @@ document.addEventListener('click', async event => {
             empty.className = 'admin-empty';
             empty.textContent = 'No hay citas registradas. Las nuevas solicitudes aparecerán aquí.';
             list.replaceWith(empty);
+        }
+        window.showToast(result.message);
+    } catch (error) {
+        button.disabled = false;
+        window.showToast(error.message, true);
+    }
+});
+
+document.addEventListener('click', async event => {
+    const button = event.target.closest('[data-delete-dtc]');
+    const dialog = document.getElementById('admin-dtc-delete-confirm');
+    if (!button || !dialog || button.disabled || dialog.open) return;
+    const id = Number(button.dataset.deleteDtc);
+    dialog.returnValue = 'cancel';
+    const confirmed = new Promise(resolve => dialog.addEventListener('close', () => resolve(dialog.returnValue === 'delete'), { once: true }));
+    dialog.showModal();
+    if (!await confirmed) return;
+    button.disabled = true;
+    try {
+        const result = await window.apiRequest('adminDtc', { id }, 'DELETE');
+        const card = button.closest('.admin-dtc-card');
+        const archive = card.closest('.admin-dtc-archive');
+        card.remove();
+        const count = document.querySelector('.admin-stats article:last-child strong');
+        if (count) count.textContent = String(Math.max(0, Number(count.textContent) - 1));
+        if (archive) {
+            const remaining = archive.querySelectorAll('.admin-dtc-card').length;
+            archive.querySelector('.admin-dtc-archive-count').textContent = String(remaining);
+            if (!remaining) archive.hidden = true;
         }
         window.showToast(result.message);
     } catch (error) {

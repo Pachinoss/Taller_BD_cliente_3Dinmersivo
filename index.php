@@ -5,7 +5,11 @@ ini_set('display_errors', '0');
 ini_set('display_startup_errors', '0');
 ini_set('log_errors', '1');
 set_exception_handler(static function (Throwable $error): void {
-    error_log('Application failure: ' . get_class($error));
+    $message = 'Application failure: ' . get_class($error);
+    if ($error instanceof PDOException) {
+        $message .= ' code=' . $error->getCode() . ' message=' . preg_replace('/password=[^;\s]*/i', 'password=hidden', $error->getMessage());
+    }
+    error_log($message);
     http_response_code(503);
     if (str_contains($_SERVER['REQUEST_URI'] ?? '', '/api/')) {
         header('Content-Type: application/json; charset=utf-8');
@@ -25,6 +29,40 @@ date_default_timezone_set('Europe/Madrid');
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 require_once __DIR__ . '/config/database.php';
 
+function app_base_path(): string {
+    static $base = null;
+    if ($base !== null) return $base;
+    $configured = Environment::get('APP_BASE_PATH', '');
+    if (is_string($configured) && trim($configured) !== '') {
+        $base = '/' . trim($configured, '/') . '/';
+        if ($base === '//') $base = '/';
+        return $base;
+    }
+    $script = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
+    $dir = str_replace('\\', '/', dirname($script));
+    $base = ($dir === '/' || $dir === '.') ? '/' : rtrim($dir, '/') . '/';
+    return $base;
+}
+
+function app_url(string $path = ''): string {
+    return app_base_path() . ltrim($path, '/');
+}
+
+ob_start(static function (string $html): string {
+    return str_replace('/Taller_BD_cliente/', app_url(), $html);
+});
+
+function renderNotFound(string $missingRoute = ''): void {
+    global $action, $pageTitle, $pageScript, $base_path;
+    http_response_code(404);
+    $action = '404';
+    $pageTitle = 'Página no encontrada | JADRIAN Motor Performance';
+    $pageScript = 'arkanoid404.js';
+    include __DIR__ . '/app/views/header.php';
+    include __DIR__ . '/app/views/error404.php';
+    include __DIR__ . '/app/views/footer.php';
+}
+
 // 1. Basic Autoloader
 spl_autoload_register(function ($class) {
     $paths = [
@@ -42,19 +80,21 @@ spl_autoload_register(function ($class) {
 
 // 2. Parse URI Robustly
 $request_path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-$base_path = '/Taller_BD_cliente/'; 
+$base_path = app_base_path();
 $prefix = rtrim($base_path, '/');
-if ($request_path === $prefix || $request_path === $base_path . 'index.php') {
+if ($request_path === $prefix || $request_path === $base_path . 'index.php' || ($base_path === '/' && $request_path === '/')) {
     $uri = '';
 } elseif (str_starts_with($request_path, $base_path)) {
     $uri = trim(substr($request_path, strlen($base_path)), '/');
 } else {
-    http_response_code(404);
-    exit('404 Not Found');
+    $uri = '404';
 }
 $parts = $uri !== '' ? explode('/', $uri) : [];
 
 $action = $parts[0] ?? 'home';
+if ($action !== 'api' && count($parts) > 1) {
+    $action = '404';
+}
 
 // 3. Routing & Layout Logic
 switch ($action) {
@@ -91,6 +131,15 @@ switch ($action) {
         include __DIR__ . '/app/views/footer.php';
         break;
 
+    case 'recuperar':
+    case 'restablecer':
+        $pageTitle = ($action === 'recuperar' ? 'Recuperar acceso' : 'Crear nueva contraseña') . ' | Motor Performance';
+        $pageScript = 'scene.js';
+        include __DIR__ . '/app/views/header.php';
+        include __DIR__ . '/app/views/password-reset.php';
+        include __DIR__ . '/app/views/footer.php';
+        break;
+
     case 'privacidad':
     case 'cookies':
     case 'proteccion-datos':
@@ -116,10 +165,12 @@ switch ($action) {
         }
         header('Cache-Control: no-store');
         $pageTitle = 'Panel de administración | Motor Performance';
-        $pageScript = 'admin.js';
+        $pageScript = 'admin-main.js';
         $adminDb = (new Database())->getConnection();
         $adminAppointments = (new Appointment($adminDb))->forAdmin();
         $adminDtcQueries = (new DtcQuery($adminDb))->forAdmin();
+        $dtcCatalog = new DtcCatalog();
+        $adminDtcQueries = array_values(array_filter($adminDtcQueries, static fn($query) => $dtcCatalog->lookup($query['codigo'])['known']));
         include __DIR__ . '/app/views/header.php';
         include __DIR__ . '/app/views/admin.php';
         include __DIR__ . '/app/views/footer.php';
@@ -146,7 +197,7 @@ switch ($action) {
         header('Cache-Control: no-store');
         try {
             $subaction = $parts[1] ?? '';
-            $routes = ['assistant' => 'POST', 'dtc' => 'GET', 'vehicleCatalog' => 'GET', 'vehicles' => 'GET, POST, PUT, DELETE', 'profile' => 'GET, PUT', 'register' => 'POST', 'login' => 'POST', 'adminLogin' => 'POST', 'dismissVehiclePrompt' => 'POST', 'logout' => 'POST', 'appointments' => 'GET, POST, PUT, DELETE', 'adminAppointments' => 'PUT, DELETE'];
+            $routes = ['assistant' => 'POST', 'dtc' => 'GET', 'vehicleCatalog' => 'GET', 'vehicles' => 'GET, POST, PUT, DELETE', 'profile' => 'GET, PUT', 'register' => 'POST', 'login' => 'POST', 'adminLogin' => 'POST', 'forgotPassword' => 'POST', 'resetPassword' => 'POST', 'dismissVehiclePrompt' => 'POST', 'logout' => 'POST', 'appointments' => 'GET, POST, PUT, DELETE', 'adminAppointments' => 'PUT, DELETE', 'adminDtc' => 'DELETE'];
             if (!isset($routes[$subaction]) || count($parts) !== 2) {
                 http_response_code(404);
                 echo json_encode(['status' => 'error', 'message' => 'Ruta no encontrada']);
@@ -168,7 +219,7 @@ switch ($action) {
                 echo json_encode(['status' => 'error', 'message' => 'Inicia sesión para continuar']);
                 break;
             }
-            if ($subaction === 'adminAppointments' && empty($_SESSION['is_admin'])) {
+            if (in_array($subaction, ['adminAppointments', 'adminDtc'], true) && empty($_SESSION['is_admin'])) {
                 http_response_code(403);
                 echo json_encode(['status' => 'error', 'message' => 'Acceso reservado a la administración']);
                 break;
@@ -186,8 +237,10 @@ switch ($action) {
                 $method = ['GET' => 'index', 'POST' => 'create', 'PUT' => 'cancelOwned', 'DELETE' => 'deleteOwned'][$_SERVER['REQUEST_METHOD']];
                 (new AppointmentController())->$method();
             } elseif ($subaction === 'adminAppointments') {
-                $method = $_SERVER['REQUEST_METHOD'] === 'DELETE' ? 'deleteByAdmin' : 'cancel';
+                $method = $_SERVER['REQUEST_METHOD'] === 'DELETE' ? 'deleteByAdmin' : 'updateStatus';
                 (new AppointmentController())->$method();
+            } elseif ($subaction === 'adminDtc') {
+                (new AdminDtcController())->delete();
             } elseif ($subaction === 'profile') {
                 (new AuthController())->profile();
             } else {
@@ -201,7 +254,6 @@ switch ($action) {
         break;
 
     default:
-        header("HTTP/1.0 404 Not Found");
-        echo "404 Not Found (Ruta: " . htmlspecialchars($action) . ")";
+        renderNotFound($action);
         break;
 }

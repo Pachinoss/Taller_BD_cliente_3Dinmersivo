@@ -44,6 +44,11 @@ if (!in_array('cancelada_por', $columns, true)) {
     echo "Origen de cancelación añadido.\n";
 }
 
+if (!in_array('aviso_reprogramacion_aceptado_en', $columns, true)) {
+    $db->exec('ALTER TABLE citas ADD COLUMN aviso_reprogramacion_aceptado_en DATETIME NULL');
+    echo "Aceptación del aviso de reprogramación añadida.\n";
+}
+
 $db->exec('CREATE TABLE IF NOT EXISTS consultas_dtc (
     id INT NOT NULL AUTO_INCREMENT,
     usuario_id INT NOT NULL,
@@ -55,3 +60,15 @@ $db->exec('CREATE TABLE IF NOT EXISTS consultas_dtc (
     CONSTRAINT consultas_dtc_usuario_fk FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
 echo "Consultas DTC sincronizadas con administración.\n";
+
+$db->exec('CREATE TABLE IF NOT EXISTS password_resets (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    UNIQUE KEY usuario_id (usuario_id),
+    UNIQUE KEY token_hash (token_hash),
+    KEY expires_at (expires_at),
+    CONSTRAINT password_resets_usuario_fk FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+echo "Recuperación de contraseña preparada.\n";

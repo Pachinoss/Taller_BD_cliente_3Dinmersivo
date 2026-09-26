@@ -12,7 +12,7 @@
         <?php $options = AppointmentService::options(); foreach (AppointmentService::groups() as $group => $keys): ?>
           <div class="problem-group"><h3><?= htmlspecialchars($group) ?></h3><div class="problem-group-options">
           <?php foreach ($keys as $key): [$label, $description] = $options[$key]; ?>
-            <label class="problem-option"><input type="checkbox" name="servicio" value="<?= $key ?>"><span><strong><?= $label ?></strong><small><?= $description ?></small></span></label>
+            <label class="problem-option"><input type="checkbox" name="servicio" value="<?= htmlspecialchars($key, ENT_QUOTES) ?>" <?= $group === 'Reprogramaciones' ? 'data-reprogramming="true"' : '' ?>><span><strong><?= htmlspecialchars($label, ENT_QUOTES) ?></strong><small><?= htmlspecialchars($description, ENT_QUOTES) ?></small></span></label>
           <?php endforeach; ?></div></div>
         <?php endforeach; ?>
         </fieldset>
@@ -58,4 +58,19 @@
     <p>Hemos recibido los datos de tu coche y del problema. Tu cita está pendiente de confirmación por el taller.</p>
     <a class="btn primary" href="/Taller_BD_cliente/">Volver al inicio</a>
   </section>
+  <dialog id="reprogramming-confirm" class="dashboard-confirm reprogramming-confirm" aria-labelledby="reprogramming-confirm-title" aria-describedby="reprogramming-confirm-description">
+    <form method="dialog">
+      <span class="kicker">Motor Performance · Reprogramaciones</span>
+      <h2 id="reprogramming-confirm-title">⚠️ Aviso importante</h2>
+      <div id="reprogramming-confirm-description">
+        <p>Las modificaciones, ajustes y reprogramaciones realizadas por <strong>Motor Performance</strong> se efectúan bajo solicitud expresa del cliente. Algunas de estas modificaciones pueden requerir homologación o no estar autorizadas para la circulación por vía pública.</p>
+        <p>El cliente declara conocer estas circunstancias y asume la responsabilidad sobre el uso posterior del vehículo, así como sobre el cumplimiento de la normativa, homologaciones e inspecciones que puedan resultar aplicables.</p>
+        <p><strong>Motor Performance no se responsabiliza del uso indebido, no autorizado o contrario a la normativa que el cliente realice del vehículo una vez efectuado el servicio.</strong></p>
+      </div>
+      <div class="dashboard-confirm-actions">
+        <button type="submit" class="btn" value="cancel" autofocus>Cancelar</button>
+        <button type="submit" class="btn primary" value="accept">Aceptar y enviar</button>
+      </div>
+    </form>
+  </dialog>
 </main>

@@ -21,9 +21,9 @@ if (strlen($password) < 12 || strlen($password) > 72 || $password !== $confirmat
 $file = dirname(__DIR__) . '/.env';
 $contents = @file_get_contents($file);
 if ($contents === false) { fwrite(STDERR, "Crea primero el archivo .env.\n"); exit(1); }
-$line = 'ADMIN_PASSWORD_HASH="' . password_hash($password, PASSWORD_DEFAULT) . '"';
+$line = 'ADMIN_PASSWORD_HASH=' . password_hash($password, PASSWORD_DEFAULT);
 $contents = preg_replace('/^\s*ADMIN_PASSWORD_HASH\s*=.*$/m', '', $contents);
-if (file_put_contents($file, rtrim($contents) . "\n" . $line . "\n", LOCK_EX) === false) {
+if ($contents === null || file_put_contents($file, rtrim($contents) . "\n" . $line . "\n", LOCK_EX) === false) {
     fwrite(STDERR, "No se pudo guardar la configuración.\n"); exit(1);
 }
 chmod($file, 0600);

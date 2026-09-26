@@ -23,4 +23,10 @@ class DtcQuery {
         );
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public function delete(int $id): bool {
+        $stmt = $this->conn->prepare('DELETE FROM consultas_dtc WHERE id = ?');
+        $stmt->execute([$id]);
+        return $stmt->rowCount() > 0;
+    }
 }

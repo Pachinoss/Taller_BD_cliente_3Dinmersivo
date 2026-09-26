@@ -9,6 +9,7 @@ date_default_timezone_set('Europe/Madrid');
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../app/models/Appointment.php';
 require_once __DIR__ . '/../app/models/AppointmentService.php';
+require_once __DIR__ . '/../app/models/MailService.php';
 
 $dryRun = in_array('--dry-run', $argv, true);
 $tomorrow = new DateTimeImmutable('tomorrow');
@@ -41,17 +42,12 @@ foreach ($appointments as $appointment) {
         continue;
     }
 
-    $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
-    $headers = implode("\r\n", [
-        'From: JADRIAN MOTOR PERFORMANCE <motorperformancemp@icloud.com>',
-        'Reply-To: motorperformancemp@icloud.com',
-        'Content-Type: text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding: 8bit',
-    ]);
-    if (mail($appointment['email'], $encodedSubject, $body, $headers)) {
+    try {
+        (new MailService())->send($appointment['email'], $appointment['nombre'], $subject, $body);
         $model->markReminderSent((int) $appointment['id']);
         $sent++;
-    } else {
+    } catch (Throwable $error) {
+        error_log('No se pudo enviar recordatorio mediante SMTP: ' . get_class($error));
         $failed++;
     }
 }

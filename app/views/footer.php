@@ -70,6 +70,7 @@
         <label for="footer-login-pass">Contraseña</label>
         <input type="password" id="footer-login-pass" autocomplete="current-password" placeholder="Contraseña" required>
         <button type="submit" class="btn primary">Entrar</button>
+        <a class="auth-recovery-link" href="/Taller_BD_cliente/recuperar">¿Olvidaste la contraseña de tu cuenta de cliente?</a>
       </form>
     </div>
   </div>
