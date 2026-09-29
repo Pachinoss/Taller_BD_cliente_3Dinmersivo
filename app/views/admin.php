@@ -8,7 +8,7 @@ $archiveBefore = (new DateTimeImmutable('-7 days'))->format('Y-m-d H:i:s');
 $activeDtcQueries = array_values(array_filter($adminDtcQueries, static fn($query) => $query['consultado_en'] >= $archiveBefore));
 $archivedDtcQueries = array_values(array_filter($adminDtcQueries, static fn($query) => $query['consultado_en'] < $archiveBefore));
 ?>
-<main class="admin-page">
+<main class="admin-page" id="main-content" tabindex="-1">
   <section class="admin-hero">
     <div><span class="kicker">Administración del taller</span><h1>Panel del taller</h1><p>Consulta las citas, los datos del cliente, sus vehículos y los códigos DTC enviados desde su panel.</p></div>
     <div class="admin-stats" aria-label="Resumen de citas">

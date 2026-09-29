@@ -1,4 +1,4 @@
-<main class="not-found-page" data-missing-route="<?= htmlspecialchars($missingRoute ?? '', ENT_QUOTES) ?>">
+<main class="not-found-page" id="main-content" tabindex="-1" data-missing-route="<?= htmlspecialchars($missingRoute ?? '', ENT_QUOTES) ?>">
   <section class="not-found-hero" aria-labelledby="not-found-title">
     <div class="not-found-copy">
       <span class="kicker">Error 404</span>

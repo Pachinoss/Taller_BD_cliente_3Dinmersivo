@@ -1,4 +1,4 @@
-<main class="password-page">
+<main class="password-page" id="main-content" tabindex="-1">
   <section class="password-card">
     <span class="kicker">Área de cliente · Acceso</span>
     <?php if ($action === 'recuperar'): ?>

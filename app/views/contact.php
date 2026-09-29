@@ -1,4 +1,4 @@
-<main class="contact-page">
+<main class="contact-page" id="main-content" tabindex="-1">
   <section class="contact-intro">
     <span class="kicker">Motor Performance · Contacto</span>
     <h1>Hablemos de<br><span>tu coche.</span></h1>
@@ -24,6 +24,8 @@
       <input id="contact-subject" name="subject" type="text" maxlength="150" required>
       <label for="contact-message">Tu mensaje</label>
       <textarea id="contact-message" name="message" maxlength="3000" rows="7" required></textarea>
+      <p class="form-privacy-note">Responsable: JADRIAN MOTOR PERFORMANCE. Usaremos estos datos para responder a tu consulta. El envío se realiza mediante Web3Forms. Puedes ejercer tus derechos escribiendo a <a href="mailto:motorperformancemp@icloud.com">motorperformancemp@icloud.com</a>. <a href="/Taller_BD_cliente/privacidad">Información de privacidad</a>.</p>
+      <label class="form-privacy-check"><input type="checkbox" required><span>He leído la <a href="/Taller_BD_cliente/privacidad">política de privacidad</a> y autorizo el envío de esta consulta mediante Web3Forms.</span></label>
       <button type="submit" class="btn primary">Enviar mensaje</button>
       <p id="contact-status" class="form-error" role="status" hidden></p>
     </form>

@@ -2,7 +2,7 @@
     <div class="footer-grid">
       <div class="footer-brand">
         <a href="/Taller_BD_cliente/" aria-label="Ir al inicio de JADRIAN Motor Performance">
-          <img src="/Taller_BD_cliente/img/Logo.png" alt="JADRIAN Motor Performance">
+          <img src="/Taller_BD_cliente/img/Logo.webp" alt="JADRIAN Motor Performance" width="1984" height="793" loading="lazy">
         </a>
         <p>Diagnóstico, mantenimiento y reparación de vehículos con atención personalizada.</p>
       </div>
@@ -31,6 +31,7 @@
         </address>
         <a class="footer-phone" href="tel:+34919515580">Citas por teléfono: 919 515 580</a>
         <a class="footer-email" href="mailto:motorperformancemp@icloud.com">motorperformancemp@icloud.com</a>
+        <a class="footer-faq-link" href="/Taller_BD_cliente/faq">Preguntas frecuentes</a>
       </section>
 
       <nav class="footer-block footer-legal" aria-labelledby="footer-legal-title">
@@ -38,7 +39,9 @@
         <a href="/Taller_BD_cliente/privacidad">Política de privacidad</a>
         <a href="/Taller_BD_cliente/cookies">Política de cookies</a>
         <a href="/Taller_BD_cliente/proteccion-datos">Protección de datos</a>
-        <a href="/Taller_BD_cliente/terminos">Términos y condiciones de venta</a>
+        <a href="/Taller_BD_cliente/terminos">Términos y condiciones</a>
+        <a href="/Taller_BD_cliente/reembolsos">Cancelaciones y reembolsos</a>
+        <a href="/Taller_BD_cliente/aviso-legal">Aviso legal</a>
       </nav>
     </div>
 
@@ -58,18 +61,18 @@
       <p>Precisión · Potencia · Control</p>
     </div>
   </footer>
-  <div id="footer-login-modal" class="modal hidden">
+  <div id="footer-login-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="footer-login-title">
     <div class="modal-content footer-login-card">
       <button class="close-btn" aria-label="Cerrar" onclick="hideAuth('footer-login')">×</button>
       <form id="footer-login-form" class="auth-form">
         <span class="kicker">Mi cuenta</span>
-        <h2>Iniciar sesión</h2>
+        <h2 id="footer-login-title">Iniciar sesión</h2>
         <p>Clientes registrados y acceso privado del taller.</p>
         <label for="footer-login-user">Correo o usuario</label>
         <input type="text" id="footer-login-user" autocomplete="username" placeholder="correo@ejemplo.com o usuario" required>
         <label for="footer-login-pass">Contraseña</label>
         <input type="password" id="footer-login-pass" autocomplete="current-password" placeholder="Contraseña" required>
-        <button type="submit" class="btn primary">Entrar</button>
+        <button type="submit" class="btn primary">Iniciar sesión</button>
         <a class="auth-recovery-link" href="/Taller_BD_cliente/recuperar">¿Olvidaste la contraseña de tu cuenta de cliente?</a>
       </form>
     </div>
@@ -84,15 +87,15 @@
   </a>
 
   <button type="button" id="help-bot-toggle" class="help-bot-toggle" aria-label="Abrir asistente del taller" aria-controls="help-bot" aria-expanded="false">
-    <img src="/Taller_BD_cliente/img/Logo.png" alt="" width="72" height="30">
+    <img src="/Taller_BD_cliente/img/Logo.webp" alt="" width="72" height="30">
     <span class="assistant-caption">ASISTENTE</span><span class="assistant-status" aria-hidden="true"></span>
   </button>
   <section id="help-bot" class="help-bot" role="dialog" aria-labelledby="help-bot-title" hidden>
-    <div class="help-bot-heading"><img class="assistant-brand" src="/Taller_BD_cliente/img/Logo.png" alt="" width="70" height="30"><div><strong id="help-bot-title">Asistente Motor Performance</strong><small>Tu asistente virtual · IA</small></div><button type="button" id="help-bot-close" aria-label="Cerrar asistente">×</button></div>
+    <div class="help-bot-heading"><img class="assistant-brand" src="/Taller_BD_cliente/img/Logo.webp" alt="" width="70" height="30"><div><strong id="help-bot-title">Asistente Motor Performance</strong><small>Tu asistente virtual · IA</small></div><button type="button" id="help-bot-close" aria-label="Cerrar asistente">×</button></div>
     <div id="help-bot-messages" class="help-bot-messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversación con el asistente"></div>
     <div class="help-bot-options" aria-label="Preguntas frecuentes"><button type="button">Pedir cita</button><button type="button">Mis vehículos</button><button type="button">Consultar DTC</button><button type="button">Contacto</button></div>
     <p id="help-assistant-status" class="help-assistant-status" role="status"></p>
-    <form id="help-bot-form" class="help-bot-form"><label for="help-bot-input">¿En qué podemos ayudarte?</label><div><input id="help-bot-input" maxlength="800" autocomplete="off" placeholder="Escribe tu duda…" required><button type="submit">Enviar</button></div><small>No escribas contraseñas ni datos personales.</small></form>
+    <form id="help-bot-form" class="help-bot-form"><label for="help-bot-input">¿En qué podemos ayudarte?</label><div><input id="help-bot-input" maxlength="800" autocomplete="off" placeholder="Escribe tu duda…" required><button type="submit">Enviar consulta</button></div><small>No escribas contraseñas ni datos personales.</small></form>
   </section>
   <script type="module" src="/Taller_BD_cliente/public/js/help-bot.js"></script>
   <script src="/Taller_BD_cliente/public/js/ui.js"></script>

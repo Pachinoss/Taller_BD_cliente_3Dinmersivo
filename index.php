@@ -96,6 +96,31 @@ if ($action !== 'api' && count($parts) > 1) {
     $action = '404';
 }
 
+if ($action === 'sitemap.xml') {
+    if (Seo::publicOrigin() === null) {
+        http_response_code(404);
+        exit;
+    }
+    header('Content-Type: application/xml; charset=utf-8');
+    echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    foreach (Seo::sitemapPaths() as $path) {
+        echo '  <url><loc>' . htmlspecialchars(Seo::url($path), ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</loc></url>' . "\n";
+    }
+    echo '</urlset>';
+    exit;
+}
+
+if ($action === 'robots.txt') {
+    header('Content-Type: text/plain; charset=utf-8');
+    if (Seo::publicOrigin() === null) {
+        echo "User-agent: *\nDisallow: /\n";
+    } else {
+        echo "User-agent: *\nAllow: /\nSitemap: " . Seo::url('sitemap.xml') . "\n";
+    }
+    exit;
+}
+
 // 3. Routing & Layout Logic
 switch ($action) {
     case '':
@@ -131,6 +156,22 @@ switch ($action) {
         include __DIR__ . '/app/views/footer.php';
         break;
 
+    case 'servicios':
+        $pageTitle = 'Servicios | JADRIAN Motor Performance';
+        $pageScript = 'scene.js';
+        include __DIR__ . '/app/views/header.php';
+        include __DIR__ . '/app/views/services.php';
+        include __DIR__ . '/app/views/footer.php';
+        break;
+
+    case 'faq':
+        $pageTitle = 'Preguntas frecuentes | JADRIAN Motor Performance';
+        $pageScript = 'scene.js';
+        include __DIR__ . '/app/views/header.php';
+        include __DIR__ . '/app/views/faq.php';
+        include __DIR__ . '/app/views/footer.php';
+        break;
+
     case 'recuperar':
     case 'restablecer':
         $pageTitle = ($action === 'recuperar' ? 'Recuperar acceso' : 'Crear nueva contraseña') . ' | Motor Performance';
@@ -144,15 +185,19 @@ switch ($action) {
     case 'cookies':
     case 'proteccion-datos':
     case 'terminos':
+    case 'reembolsos':
+    case 'aviso-legal':
         $legalTitles = [
             'privacidad' => 'Política de privacidad',
             'cookies' => 'Política de cookies',
             'proteccion-datos' => 'Protección de datos',
-            'terminos' => 'Términos y condiciones'
+            'terminos' => 'Términos y condiciones',
+            'reembolsos' => 'Cancelaciones y reembolsos',
+            'aviso-legal' => 'Aviso legal'
         ];
         $legalPage = $action;
         $pageTitle = $legalTitles[$action] . ' | JADRIAN Motor Performance';
-        $pageScript = 'legal.js';
+        $pageScript = 'scene.js';
         include __DIR__ . '/app/views/header.php';
         include __DIR__ . '/app/views/legal.php';
         include __DIR__ . '/app/views/footer.php';

@@ -1,4 +1,4 @@
-<main class="booking-page">
+<main class="booking-page" id="main-content" tabindex="-1">
   <div class="kicker">Motor Performance · Cita para tu coche</div>
   <h1>Volvamos a poner<br><span>tu coche a punto.</span></h1>
   <p class="booking-lead">Cuéntanos qué necesita tu coche. Elige una fecha y te confirmaremos la cita.</p>
@@ -43,6 +43,8 @@
         <p id="location-status" role="status">Tu navegador te pedirá permiso. Puedes aceptarlo o denegarlo.</p>
       </section>
       <p id="booking-error" class="form-error" role="alert" hidden></p>
+      <p class="form-privacy-note">Responsable: JADRIAN MOTOR PERFORMANCE. Trataremos los datos de tu vehículo y solicitud para gestionar la cita. La ubicación solo se adjunta si eliges compartirla. Puedes ejercer tus derechos en <a href="mailto:motorperformancemp@icloud.com">motorperformancemp@icloud.com</a>. <a href="/Taller_BD_cliente/privacidad">Más información</a>.</p>
+      <label class="form-privacy-check"><input type="checkbox" id="booking-privacy" required><span>He leído la <a href="/Taller_BD_cliente/privacidad">política de privacidad</a> y las <a href="/Taller_BD_cliente/terminos">condiciones de la solicitud de cita</a>.</span></label>
       <button type="submit" class="btn primary booking-submit" <?= empty($_SESSION['user_id']) ? 'disabled' : '' ?>>Enviar solicitud de cita</button>
     </form>
     <aside class="booking-summary">
@@ -66,6 +68,7 @@
         <p>Las modificaciones, ajustes y reprogramaciones realizadas por <strong>Motor Performance</strong> se efectúan bajo solicitud expresa del cliente. Algunas de estas modificaciones pueden requerir homologación o no estar autorizadas para la circulación por vía pública.</p>
         <p>El cliente declara conocer estas circunstancias y asume la responsabilidad sobre el uso posterior del vehículo, así como sobre el cumplimiento de la normativa, homologaciones e inspecciones que puedan resultar aplicables.</p>
         <p><strong>Motor Performance no se responsabiliza del uso indebido, no autorizado o contrario a la normativa que el cliente realice del vehículo una vez efectuado el servicio.</strong></p>
+        <p>Este aviso no limita las garantías legales ni excluye las responsabilidades que correspondan al taller por la prestación del servicio.</p>
       </div>
       <div class="dashboard-confirm-actions">
         <button type="submit" class="btn" value="cancel" autofocus>Cancelar</button>

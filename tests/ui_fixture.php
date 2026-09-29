@@ -2,6 +2,8 @@
 // Renderizado CLI de las vistas reales con datos inventados para pruebas de navegador.
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require_once __DIR__ . '/../config/SessionPolicy.php';
+require_once __DIR__ . '/../config/Environment.php';
+require_once __DIR__ . '/../config/Seo.php';
 require_once __DIR__ . '/../app/models/AppointmentService.php';
 require_once __DIR__ . '/../app/models/DtcCatalog.php';
 putenv('WEB3FORMS_ACCESS_KEY=test-only');

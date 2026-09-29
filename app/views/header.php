@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="es">
 <head>
+  <?php
+  $seoPage = Seo::page((string) ($action ?? 'home'));
+  $seoIndexable = Seo::isIndexable((string) ($action ?? 'home'));
+  $seoUrl = $seoIndexable ? Seo::url($seoPage[2]) : null;
+  $seoTitle = $seoPage[0] ?: ($pageTitle ?? 'JADRIAN Motor Performance');
+  $seoDescription = $seoPage[1] ?: 'JADRIAN Motor Performance, taller de coches en Moraleja de Enmedio.';
+  ?>
   <meta charset="utf-8">
   <meta name="csrf-token" content="<?= htmlspecialchars($_SESSION['csrf'], ENT_QUOTES) ?>">
   <meta name="session-expires" content="<?= isset($_SESSION['authenticated_at']) ? (int) $_SESSION['authenticated_at'] + SessionPolicy::LIFETIME : 0 ?>">
@@ -8,10 +15,23 @@
   <meta name="app-base-path" content="<?= htmlspecialchars(app_base_path(), ENT_QUOTES) ?>">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <?php if (($action ?? '') === 'restablecer'): ?><meta name="referrer" content="no-referrer"><?php endif; ?>
-  <meta name="description" content="Motor Performance: mantenimiento, diagnóstico y reparación de vehículos con cita online.">
-  <title><?php echo $pageTitle ?? 'Motor Performance | Experiencia 3D'; ?></title>
+  <meta name="description" content="<?= htmlspecialchars($seoDescription, ENT_QUOTES, 'UTF-8') ?>">
+  <meta name="robots" content="<?= $seoIndexable ? 'index, follow, max-image-preview:large' : 'noindex, follow' ?>">
+  <?php if ($seoUrl !== null): ?>
+  <link rel="canonical" href="<?= htmlspecialchars($seoUrl, ENT_QUOTES, 'UTF-8') ?>">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="JADRIAN Motor Performance">
+  <meta property="og:title" content="<?= htmlspecialchars($seoTitle, ENT_QUOTES, 'UTF-8') ?>">
+  <meta property="og:description" content="<?= htmlspecialchars($seoDescription, ENT_QUOTES, 'UTF-8') ?>">
+  <meta property="og:url" content="<?= htmlspecialchars($seoUrl, ENT_QUOTES, 'UTF-8') ?>">
+  <?php if (($action ?? 'home') === 'home' && ($businessJsonLd = Seo::businessJsonLd()) !== null): ?>
+  <script type="application/ld+json"><?= $businessJsonLd ?></script>
+  <?php endif; ?>
+  <?php endif; ?>
+  <title><?= htmlspecialchars($seoTitle, ENT_QUOTES, 'UTF-8') ?></title>
   <link rel="icon" type="image/png" href="/Taller_BD_cliente/img/Logo.png">
-  <link rel="preload" as="image" href="/Taller_BD_cliente/img/Logo.png">
+  <link rel="preload" as="image" href="/Taller_BD_cliente/img/Logo.webp">
   <link rel="stylesheet" href="/Taller_BD_cliente/public/css/style.css">
   <?php if (($action ?? '') === 'admin'): ?>
   <link rel="preload" as="image" href="/Taller_BD_cliente/img/admin-taller-persiana.webp">
@@ -27,16 +47,17 @@
   <script>window.APP_BASE_PATH = <?= json_encode(app_base_path(), JSON_UNESCAPED_SLASHES) ?>;</script>
 </head>
 <body<?= ($action ?? '') === 'admin' ? ' class="admin-workshop-page"' : '' ?>>
-  <div id="login-modal" class="modal hidden">
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+  <div id="login-modal" class="modal hidden" role="dialog" aria-labelledby="login-modal-title">
     <div class="modal-content">
       <button class="close-btn" aria-label="Cerrar" onclick="hideAuth('login')">×</button>
       <form id="login-form" class="auth-form">
-        <h2>Iniciar Sesión</h2>
+        <h2 id="login-modal-title">Iniciar sesión</h2>
         <label for="login-email">Correo electrónico</label>
         <input type="email" id="login-email" autocomplete="username" placeholder="Email" required>
         <label for="login-pass">Contraseña</label>
         <input type="password" id="login-pass" autocomplete="current-password" placeholder="Contraseña" required>
-        <button type="submit" class="btn primary">Entrar</button>
+        <button type="submit" class="btn primary">Iniciar sesión</button>
         <a class="auth-recovery-link" href="/Taller_BD_cliente/recuperar">¿Olvidaste tu contraseña?</a>
       </form>
     </div>
@@ -53,12 +74,12 @@
     <?php endif; ?>
   </div><div class="grain"></div>
   <header>
-    <a class="brand" href="/Taller_BD_cliente/"><img class="brand-logo" src="/Taller_BD_cliente/img/Logo.png" alt="" width="44" height="44"><span class="brand-wordmark">MOTOR <span>PERFORMANCE</span></span></a>
+    <a class="brand" href="/Taller_BD_cliente/"><img class="brand-logo" src="/Taller_BD_cliente/img/Logo.webp" alt="" width="44" height="44"><span class="brand-wordmark">MOTOR <span>PERFORMANCE</span></span></a>
     <div class="header-actions">
     <nav id="nav">
         <?php if (!in_array($action ?? 'home', ['register', 'vehicles', 'admin'], true)): ?>
         <a href="/Taller_BD_cliente/#inicio">Inicio</a>
-        <a href="/Taller_BD_cliente/#servicios">Servicios</a>
+        <a href="/Taller_BD_cliente/servicios">Servicios</a>
         <a href="/Taller_BD_cliente/contacto">Contacto</a>
         <?php endif; ?>
         <?php if (!empty($_SESSION['user_id'])): ?>

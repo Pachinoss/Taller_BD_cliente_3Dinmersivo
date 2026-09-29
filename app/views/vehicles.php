@@ -1,7 +1,7 @@
 <?php
 $profileName = trim($dashboardUser['nombre'] ?? ($_SESSION['user_name'] ?? 'Cliente'));
 ?>
-<main class="dashboard-page vehicles-page">
+<main class="dashboard-page vehicles-page" id="main-content" tabindex="-1">
   <?php if ($showWelcome): ?>
   <section class="dashboard-welcome" role="status" tabindex="-1">
     <div class="success-emblem" aria-hidden="true">✓</div>
@@ -39,7 +39,7 @@ $profileName = trim($dashboardUser['nombre'] ?? ($_SESSION['user_name'] ?? 'Clie
         <input id="vehicle-plate" maxlength="20" required>
         <label for="vehicle-km">Kilometraje</label>
         <input type="number" id="vehicle-km" min="0" max="2147483647" step="1" value="0" required>
-        <button type="submit" class="btn primary">Guardar</button>
+        <button type="submit" class="btn primary">Guardar vehículo</button>
         <button type="reset" class="btn">Cancelar</button>
       </form>
       </div>
@@ -64,7 +64,7 @@ $profileName = trim($dashboardUser['nombre'] ?? ($_SESSION['user_name'] ?? 'Clie
       <div class="module-content">
         <form id="dtc-form" class="dtc-form">
           <label for="dtc-code">Código mostrado por el OBD2</label>
-          <div class="dtc-search"><input id="dtc-code" name="code" maxlength="6" autocomplete="off" spellcheck="false" placeholder="Ejemplo: P0300" required><button class="btn primary" type="submit">Consultar</button></div>
+          <div class="dtc-search"><input id="dtc-code" name="code" maxlength="6" autocomplete="off" spellcheck="false" placeholder="Ejemplo: P0300" required><button class="btn primary" type="submit">Consultar código DTC</button></div>
           <small>El código orienta sobre el sistema afectado. No sustituye una comprobación mecánica.</small>
         </form>
         <article id="dtc-result" class="dtc-result" aria-live="polite" hidden>

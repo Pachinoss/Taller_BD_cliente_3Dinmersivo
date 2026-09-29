@@ -34,9 +34,9 @@
         if (url.origin !== location.origin || !url.pathname.startsWith(base)) return;
         if (document.body.classList.contains('login-open')) {
             event.preventDefault();
-            const goingToRecovery = ['recuperar', 'restablecer'].includes(url.pathname.slice(base.length).replace(/\/$/, ''));
-            if (goingToRecovery) document.body.classList.add('scene-travelling');
-            await window.hideAuth('login', !goingToRecovery);
+            const goingToLiftedOut = ['recuperar', 'restablecer', 'faq', 'privacidad', 'cookies', 'proteccion-datos', 'terminos', 'reembolsos', 'aviso-legal'].includes(url.pathname.slice(base.length).replace(/\/$/, ''));
+            if (goingToLiftedOut) document.body.classList.add('scene-travelling');
+            await window.hideAuth('login', !goingToLiftedOut);
             if (url.pathname === location.pathname && url.search === location.search) {
                 if (url.hash) {
                     history.pushState(null, '', url.href);
@@ -136,6 +136,14 @@
         previousFocus?.focus();
     };
     document.addEventListener('keydown', event => {
+        const footerModal = document.getElementById('footer-login-modal');
+        if (event.key === 'Tab' && footerModal && !footerModal.classList.contains('hidden')) {
+            const focusable = [...footerModal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])')];
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+        }
         if (event.key === 'Escape' && document.body.classList.contains('login-open')) {
             hideAuth('login');
             return;

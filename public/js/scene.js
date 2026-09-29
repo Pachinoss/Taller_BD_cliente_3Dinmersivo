@@ -19,10 +19,15 @@ const route = url => {
     if ([base + 'register', base + 'register/'].includes(path)) return 'register';
     if ([base + 'cita', base + 'cita/'].includes(path)) return 'cita';
     if ([base + 'contacto', base + 'contacto/'].includes(path)) return 'contacto';
+    if ([base + 'servicios', base + 'servicios/'].includes(path)) return 'servicios';
+    if ([base + 'faq', base + 'faq/'].includes(path)) return 'faq';
     if ([base + 'vehicles', base + 'vehicles/'].includes(path)) return 'vehicles';
     if ([base + 'admin', base + 'admin/'].includes(path)) return 'admin';
     if ([base + 'recuperar', base + 'recuperar/'].includes(path)) return 'recuperar';
     if ([base + 'restablecer', base + 'restablecer/'].includes(path)) return 'restablecer';
+    for (const legalPath of ['privacidad', 'cookies', 'proteccion-datos', 'terminos', 'reembolsos', 'aviso-legal']) {
+        if ([base + legalPath, base + legalPath + '/'].includes(path)) return legalPath;
+    }
     return null;
 };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -99,14 +104,21 @@ function initializeScene() {
     lift.add(indexMarker);
     car.add(lift);
     let currentRoute = route(location.href);
-    const isRecovery = value => value === 'recuperar' || value === 'restablecer';
-    if (isRecovery(currentRoute)) elevator.position.y = -30;
+    // Luz de relleno exclusiva de Servicios, con entrada y salida progresivas.
+    const serviceFill = new THREE.PointLight(0xeaf3ff, currentRoute === 'servicios' ? 55 : 0, 10, 2);
+    car.add(serviceFill);
+    let serviceLightTarget = currentRoute === 'servicios' ? 55 : 0;
+    const isLegal = value => ['faq', 'privacidad', 'cookies', 'proteccion-datos', 'terminos', 'reembolsos', 'aviso-legal'].includes(value);
+    const isLiftedOut = value => value === 'recuperar' || value === 'restablecer' || isLegal(value);
+    if (isLiftedOut(currentRoute)) elevator.position.y = -30;
+    host.classList.toggle('legal-stage', isLegal(currentRoute));
     let flight = null;
     let busy = false;
     let loaded = false;
     let manualRotation = car.rotation.y;
     let wheel;
     let frontWheel;
+    let headlight;
     let steeringWheel;
     let hood;
     let hoodPivot;
@@ -142,6 +154,7 @@ function initializeScene() {
             if (object.isMesh && /LOD_A_HOOD_/i.test(object.name)) hoodParts.push(object);
             if (object.isMesh && /HOOD_mm_ext/i.test(object.name)) hood = object;
             if (object.isMesh && /WHEEL_REAR/i.test(object.name)) wheels.push(object);
+            if (object.isMesh && /HEADLIGHT_LENS_RIGHT_mm_windows/i.test(object.name)) headlight = object;
         });
         wheels.sort((a, b) => new THREE.Box3().setFromObject(b).getCenter(new THREE.Vector3()).z - new THREE.Box3().setFromObject(a).getCenter(new THREE.Vector3()).z);
         wheel = wheels[0] || model;
@@ -155,6 +168,14 @@ function initializeScene() {
             const center = car.worldToLocal(new THREE.Box3().setFromObject(object).getCenter(new THREE.Vector3()));
             return Math.sign(center[sideAxis]) !== Math.sign(rearSide);
         }) || fronts[0] || wheel;
+        if (headlight) {
+            const lightCenter = car.worldToLocal(new THREE.Box3().setFromObject(headlight).getCenter(new THREE.Vector3()));
+            const lengthAxis = sideAxis === 'x' ? 'z' : 'x';
+            serviceFill.position.copy(lightCenter);
+            serviceFill.position[sideAxis] += (Math.sign(lightCenter[sideAxis]) || 1) * 2.4;
+            serviceFill.position[lengthAxis] += (Math.sign(lightCenter[lengthAxis]) || 1) * 1.2;
+            serviceFill.position.y += 2.5;
+        }
         loaded = true;
         hood ||= model;
         if (hoodParts.length) {
@@ -225,8 +246,8 @@ function initializeScene() {
             }, undefined, error => console.warn('No se pudo cargar la textura del motor', error));
             updateHoodButton();
         }
-        if (['register', 'cita', 'contacto', 'vehicles'].includes(currentRoute)) {
-            const target = currentRoute === 'vehicles' ? dashboardPose() : currentRoute === 'contacto' ? rearPose() : currentRoute === 'cita' ? hoodPose() : registrationPose();
+        if (['register', 'cita', 'contacto', 'vehicles', 'servicios'].includes(currentRoute)) {
+            const target = currentRoute === 'vehicles' ? dashboardPose() : currentRoute === 'contacto' ? rearPose() : currentRoute === 'cita' ? hoodPose() : currentRoute === 'servicios' ? headlightPose() : registrationPose();
             camera.position.copy(target.position);
             look.copy(target.look);
         }
@@ -295,6 +316,25 @@ function initializeScene() {
         const target = center.clone().addScaledVector(right, innerWidth > 800 ? -.65 : 0);
         return { position, look: target };
     }
+    function headlightPose() {
+        // Vista de Servicios: outward/forward controlan el giro y la distancia;
+        // position.y y target.y controlan la altura y la inclinación vertical.
+        car.updateMatrixWorld(true);
+        const center = new THREE.Box3().setFromObject(headlight || frontWheel || hood).getCenter(new THREE.Vector3());
+        const localCenter = car.worldToLocal(center.clone());
+        const lengthAxis = sideAxis === 'x' ? 'z' : 'x';
+        const outward = new THREE.Vector3();
+        outward[sideAxis] = Math.sign(localCenter[sideAxis]) || 1;
+        outward.applyQuaternion(car.quaternion);
+        const forward = new THREE.Vector3();
+        forward[lengthAxis] = Math.sign(localCenter[lengthAxis]) || 1;
+        forward.applyQuaternion(car.quaternion);
+        const position = center.clone().addScaledVector(outward, 5.9).addScaledVector(forward, 3.1);
+        position.y += 1.25;
+        const target = center.clone().addScaledVector(outward, 1.2).addScaledVector(forward, -.9);
+        target.y -= .45;
+        return { position, look: target };
+    }
     function moveCamera(target, rotation, orbit = false) {
         return new Promise(resolve => {
             const angleFrom = Math.atan2(camera.position.z, camera.position.x);
@@ -350,6 +390,7 @@ function initializeScene() {
         requestAnimationFrame(animate);
         const dt = Math.min((time - previousTime) / 1000, .1);
         previousTime = time;
+        serviceFill.intensity += (serviceLightTarget - serviceFill.intensity) * (1 - Math.exp(-3 * dt));
         if (engineInsert) {
             // Evita que el plano del motor atraviese y parpadee sobre el capó
             // durante los últimos grados del cierre.
@@ -452,8 +493,9 @@ function initializeScene() {
             const newWorkshop = html.querySelector('.admin-workshop');
             if (!newContent || !newHeader || !newFooter || !oldContent || (destination === 'admin' && !newWorkshop)) return false;
             const leavingAdmin = currentRoute === 'admin';
-            const enteringRecovery = isRecovery(destination) && !isRecovery(currentRoute);
-            const leavingRecovery = isRecovery(currentRoute) && !isRecovery(destination);
+            const enteringLiftedOut = isLiftedOut(destination) && !isLiftedOut(currentRoute);
+            const leavingLiftedOut = isLiftedOut(currentRoute) && !isLiftedOut(destination);
+            serviceLightTarget = destination === 'servicios' ? 55 : 0;
             document.body.classList.add('scene-travelling');
             document.body.classList.remove('login-scene', 'login-open');
             loginReturn = null;
@@ -461,13 +503,18 @@ function initializeScene() {
             document.querySelector('.loader')?.remove();
             if (currentRoute === 'home') homeRotation = car.rotation.y;
             if (destination !== 'cita') await closeAppointmentHood();
-            if (leavingAdmin || leavingRecovery) { elevator.position.y = 0; elevator.updateMatrixWorld(true); }
-            const pose = destination === 'vehicles' ? dashboardPose() : destination === 'contacto' ? rearPose() : destination === 'register' ? registrationPose() : destination === 'cita' ? hoodPose() : { position: homePosition, look: homeLook };
-            if (leavingRecovery) elevator.position.y = -30;
+            // El fondo legal es opaco: dejarlo desvanecerse antes de subir el vehículo.
+            if (isLegal(currentRoute)) await new Promise(resolve => setTimeout(resolve, reducedMotion.matches ? 0 : 620));
+            if (leavingAdmin || leavingLiftedOut) { elevator.position.y = 0; elevator.updateMatrixWorld(true); }
+            const pose = destination === 'vehicles' ? dashboardPose() : destination === 'contacto' ? rearPose() : destination === 'register' ? registrationPose() : destination === 'cita' ? hoodPose() : destination === 'servicios' ? headlightPose() : { position: homePosition, look: homeLook };
+            if (leavingLiftedOut) elevator.position.y = -30;
+            if (isLegal(currentRoute) && !isLegal(destination)) host.classList.remove('legal-stage');
             if (destination === 'admin') {
                 document.body.classList.add('workshop-entering');
-                await moveCamera({ position: homePosition, look: homeLook }, car.rotation.y);
-                await moveLift(false);
+                if (!isLiftedOut(currentRoute)) {
+                    await moveCamera({ position: homePosition, look: homeLook }, car.rotation.y);
+                    await moveLift(false);
+                }
                 host.appendChild(newWorkshop);
                 document.body.classList.add('admin-workshop-page');
             } else if (leavingAdmin) {
@@ -480,22 +527,29 @@ function initializeScene() {
                 renderer.render(scene, camera);
                 host.querySelector('.admin-workshop')?.remove();
                 document.body.classList.remove('admin-workshop-page', 'admin-workshop-closing');
-            } else if (enteringRecovery) {
+            } else if (enteringLiftedOut) {
                 await moveCamera({ position: homePosition, look: homeLook }, car.rotation.y);
                 await moveLift(false);
-            } else if (leavingRecovery) {
+            } else if (leavingLiftedOut) {
                 camera.position.copy(pose.position);
                 look.copy(pose.look);
                 if (destination === 'home') car.rotation.y = homeRotation;
                 camera.lookAt(look);
                 await moveLift(true);
+            } else if (isLiftedOut(destination) && isLiftedOut(currentRoute)) {
+                // Entre documentos legales o recuperación, el coche permanece bajo la plataforma.
             } else {
-                await moveCamera(pose, destination === 'home' ? homeRotation : car.rotation.y, ['cita', 'contacto'].includes(destination) || ['cita', 'contacto'].includes(currentRoute));
+                await moveCamera(pose, destination === 'home' ? homeRotation : car.rotation.y, ['cita', 'contacto', 'servicios'].includes(destination) || ['cita', 'contacto', 'servicios'].includes(currentRoute));
             }
             oldContent.replaceWith(newContent);
+            host.classList.toggle('legal-stage', isLegal(destination));
             document.querySelector('header').replaceWith(newHeader);
             document.querySelector('.site-footer').replaceWith(newFooter);
             document.title = html.title;
+            for (const selector of ['meta[name="description"]', 'meta[name="robots"]', 'link[rel="canonical"]', 'meta[property^="og:"]', 'script[type="application/ld+json"]']) {
+                document.head.querySelectorAll(selector).forEach(node => node.remove());
+                html.head.querySelectorAll(selector).forEach(node => document.head.appendChild(node.cloneNode(true)));
+            }
             document.querySelector('meta[name="csrf-token"]').content = html.querySelector('meta[name="csrf-token"]').content;
             for (const name of ['session-expires', 'session-role']) {
                 document.querySelector(`meta[name="${name}"]`).content = html.querySelector(`meta[name="${name}"]`).content;
@@ -517,7 +571,7 @@ function initializeScene() {
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             document.body.classList.remove('scene-travelling');
             document.body.classList.remove('workshop-entering');
-            if (leavingAdmin && destination !== 'admin') await moveLift(true);
+            if (leavingAdmin && !isLiftedOut(destination)) await moveLift(true);
             const heading = newContent.querySelector('h1');
             heading?.setAttribute('tabindex', '-1');
             heading?.focus({ preventScroll: true });
@@ -527,6 +581,7 @@ function initializeScene() {
         } finally {
             clearTimeout(timeout);
             busy = false;
+            serviceLightTarget = currentRoute === 'servicios' ? 55 : 0;
             document.body.classList.remove('scene-travelling');
             document.body.classList.remove('workshop-entering');
             if (queuedHistory) {

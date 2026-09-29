@@ -1,4 +1,4 @@
-  <div class="auth-page-container">
+  <div class="auth-page-container" id="main-content" role="main" tabindex="-1">
     <div class="auth-card">
       <div id="register-fields">
       <h1>Crear Cuenta</h1>
@@ -31,7 +31,9 @@
           <input type="password" id="reg-pass-conf" minlength="8" autocomplete="new-password" placeholder="••••••••" required>
         </div>
         
-        <button type="submit" class="btn primary" style="width: 100%; margin-top: 10px; padding: 16px;">Registrarse</button>
+        <p class="form-privacy-note">Responsable: JADRIAN MOTOR PERFORMANCE. Trataremos tus datos para crear tu cuenta y gestionar tus vehículos y citas. Puedes ejercer tus derechos en <a href="mailto:motorperformancemp@icloud.com">motorperformancemp@icloud.com</a>. <a href="/Taller_BD_cliente/privacidad">Más información</a>.</p>
+        <label class="form-privacy-check"><input type="checkbox" id="register-privacy" required><span>He leído la <a href="/Taller_BD_cliente/privacidad">política de privacidad</a> y acepto los <a href="/Taller_BD_cliente/terminos">términos de uso</a>.</span></label>
+        <button type="submit" class="btn primary" style="width: 100%; margin-top: 10px; padding: 16px;">Crear mi cuenta</button>
       </form>
       </div>
       <section id="register-success" class="registration-success" aria-labelledby="register-success-title" tabindex="-1" hidden>
