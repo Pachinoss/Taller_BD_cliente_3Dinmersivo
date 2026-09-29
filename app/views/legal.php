@@ -5,7 +5,7 @@ $legalDocuments = [
         'title' => 'Política de privacidad',
         'intro' => 'Explicamos con claridad qué datos recoge JADRIAN MOTOR PERFORMANCE, para qué los utiliza y cómo puedes ejercer tus derechos.',
         'sections' => [
-            ['Responsable del tratamiento', '<strong>Jaime Adrian Naranjo Anchundia · JADRIAN MOTOR PERFORMANCE</strong><br>Avenida Fuenlabrada 34, Nave 33, Moraleja de Enmedio (Madrid)<br>Correo: <a href="mailto:motorperformancemp@icloud.com">motorperformancemp@icloud.com</a><br>Teléfonos: <a href="tel:+34613987304">613 987 304</a> y <a href="tel:+34919515580">919 515 580</a>.'],
+            ['Responsable del tratamiento', '<strong>JADRIAN MOTOR PERFORMANCE · CIF B93828846</strong><br>Avenida Fuenlabrada 34, Nave 33, Moraleja de Enmedio (Madrid)<br>Correo: <a href="mailto:motorperformancemp@icloud.com">motorperformancemp@icloud.com</a><br>Teléfonos: <a href="tel:+34613987304">613 987 304</a> y <a href="tel:+34919515580">919 515 580</a>.'],
             ['Datos que tratamos', 'Podemos tratar los datos de identificación y contacto que facilitas, una contraseña almacenada de forma protegida, los datos de tus vehículos, el contenido de tus consultas y los datos necesarios para gestionar una cita. La ubicación solo se adjunta si la solicitas desde el formulario y autorizas el permiso del navegador. No incluyas datos sensibles que no sean necesarios.'],
             ['Para qué usamos tus datos', 'Los utilizamos para crear y administrar tu cuenta, gestionar tus vehículos y solicitudes de cita, responder consultas, preparar o prestar servicios de taller, cumplir obligaciones legales y proteger la seguridad de la aplicación. No realizamos decisiones automatizadas ni elaboramos perfiles comerciales.'],
             ['Base jurídica', 'Tratamos los datos necesarios para tu cuenta, citas y servicios por la ejecución de medidas precontractuales o contractuales. Las consultas y el acceso a la ubicación se basan en tu consentimiento. Algunos datos pueden conservarse para cumplir obligaciones legales o atender responsabilidades derivadas del servicio.'],
@@ -32,7 +32,7 @@ $legalDocuments = [
         'title' => 'Protección de datos',
         'intro' => 'Información detallada sobre los tratamientos asociados a la cuenta, el garaje, las citas, la ubicación y el formulario de contacto.',
         'sections' => [
-            ['Identidad y contacto del responsable', '<strong>Jaime Adrian Naranjo Anchundia · JADRIAN MOTOR PERFORMANCE</strong>, Avenida Fuenlabrada 34, Nave 33, Moraleja de Enmedio (Madrid). Puedes contactar en <a href="mailto:motorperformancemp@icloud.com">motorperformancemp@icloud.com</a>, <a href="tel:+34613987304">613 987 304</a> o <a href="tel:+34919515580">919 515 580</a>.'],
+            ['Identidad y contacto del responsable', '<strong>JADRIAN MOTOR PERFORMANCE · CIF B93828846</strong>, Avenida Fuenlabrada 34, Nave 33, Moraleja de Enmedio (Madrid). Puedes contactar en <a href="mailto:motorperformancemp@icloud.com">motorperformancemp@icloud.com</a>, <a href="tel:+34613987304">613 987 304</a> o <a href="tel:+34919515580">919 515 580</a>.'],
             ['Cuenta y área de cliente', '<strong>Datos:</strong> nombre, apellidos, correo, teléfono, contraseña protegida y vehículos asociados.<br><strong>Finalidad:</strong> crear la cuenta, autenticar al usuario y permitir la gestión de sus datos y vehículos.<br><strong>Legitimación:</strong> ejecución de la relación solicitada por el usuario.<br><strong>Conservación:</strong> mientras la cuenta esté activa y, después, durante los plazos exigibles para atender responsabilidades.'],
             ['Citas y servicios de taller', '<strong>Datos:</strong> usuario, vehículo, problema indicado, fecha preferida, observaciones y ubicación opcional.<br><strong>Finalidad:</strong> estudiar y gestionar la solicitud, contactar con el cliente y preparar el servicio.<br><strong>Legitimación:</strong> medidas precontractuales, ejecución del servicio y consentimiento para la ubicación.<br><strong>Conservación:</strong> durante la gestión de la cita y los plazos aplicables a la relación o servicio.'],
             ['Consultas de contacto', '<strong>Datos:</strong> tratamiento, nombre, apellido, teléfono, correo, asunto y mensaje.<br><strong>Finalidad:</strong> responder la consulta.<br><strong>Legitimación:</strong> consentimiento manifestado al enviar el formulario o medidas precontractuales cuando la consulta solicita un servicio.<br><strong>Proveedor:</strong> el envío se canaliza mediante Web3Forms.'],
@@ -47,7 +47,7 @@ $legalDocuments = [
         'title' => 'Términos y condiciones',
         'intro' => 'Estas condiciones regulan el uso de la web y las solicitudes de cita para servicios de reparación y mantenimiento de vehículos.',
         'sections' => [
-            ['Titular y contacto', 'El sitio corresponde a <strong>Jaime Adrian Naranjo Anchundia, JADRIAN MOTOR PERFORMANCE</strong>, con atención en Avenida Fuenlabrada 34, Nave 33, Moraleja de Enmedio (Madrid). Contacto: <a href="mailto:motorperformancemp@icloud.com">motorperformancemp@icloud.com</a>, <a href="tel:+34613987304">613 987 304</a> y <a href="tel:+34919515580">919 515 580</a>.'],
+            ['Titular y contacto', 'El sitio corresponde a <strong>JADRIAN MOTOR PERFORMANCE · CIF B93828846</strong>, con atención en Avenida Fuenlabrada 34, Nave 33, Moraleja de Enmedio (Madrid). Contacto: <a href="mailto:motorperformancemp@icloud.com">motorperformancemp@icloud.com</a>, <a href="tel:+34613987304">613 987 304</a> y <a href="tel:+34919515580">919 515 580</a>.'],
             ['Objeto del sitio', 'La web permite consultar servicios, contactar con el taller, solicitar citas y gestionar los vehículos asociados a una cuenta. La información publicada tiene carácter general y puede actualizarse.'],
             ['Solicitud y confirmación de cita', 'Enviar una solicitud no confirma automáticamente la cita ni el inicio de una reparación. El taller contactará con el usuario para confirmar disponibilidad, vehículo, alcance inicial y condiciones. La fecha elegida en la web es una preferencia hasta que el taller la confirme.'],
             ['Diagnóstico y presupuesto', 'La descripción facilitada por el usuario orienta la recepción del vehículo, pero no sustituye el diagnóstico profesional. Antes de realizar trabajos adicionales o cambios relevantes sobre lo acordado, el taller informará al cliente y solicitará su aceptación cuando corresponda.'],
@@ -75,7 +75,7 @@ $legalDocuments = [
         'title' => 'Aviso legal',
         'intro' => 'Datos de contacto y condiciones generales de uso de esta web.',
         'sections' => [
-            ['Titular y contacto', '<strong>Jaime Adrian Naranjo Anchundia · JADRIAN MOTOR PERFORMANCE</strong><br>Avenida Fuenlabrada 34, Nave 33, Moraleja de Enmedio (Madrid)<br>Correo: <a href="mailto:motorperformancemp@icloud.com">motorperformancemp@icloud.com</a><br>Teléfonos: <a href="tel:+34613987304">613 987 304</a> y <a href="tel:+34919515580">919 515 580</a>. El NIF del titular está pendiente de verificación para completar este aviso antes de publicarlo.'],
+            ['Titular y contacto', '<strong>JADRIAN MOTOR PERFORMANCE · CIF B93828846</strong><br>Avenida Fuenlabrada 34, Nave 33, Moraleja de Enmedio (Madrid)<br>Correo: <a href="mailto:motorperformancemp@icloud.com">motorperformancemp@icloud.com</a><br>Teléfonos: <a href="tel:+34613987304">613 987 304</a> y <a href="tel:+34919515580">919 515 580</a>.<br>Horario: lunes a viernes, 9:30–14:00 y 16:00–18:00.'],
             ['Uso de la web', 'La información sirve para conocer el taller, contactar y solicitar una cita. No sustituye un diagnóstico ni constituye un presupuesto o contrato de reparación.'],
             ['Contenido e imágenes', 'El logotipo, el modelo 3D y las imágenes pueden estar protegidos por derechos de sus creadores o de terceros. Su presencia en la web no concede permiso para reutilizarlos. Si detectas un uso indebido, contacta por correo.'],
             ['Enlaces externos', 'Los enlaces a redes sociales llevan a servicios ajenos a este sitio. Sus contenidos y políticas corresponden a sus titulares.']
@@ -91,7 +91,7 @@ $document = $legalDocuments[$legalPage] ?? $legalDocuments['privacidad'];
     <p class="legal-eyebrow"><?= htmlspecialchars($document['eyebrow'], ENT_QUOTES) ?></p>
     <h1><?= htmlspecialchars($document['title'], ENT_QUOTES) ?></h1>
     <p><?= htmlspecialchars($document['intro'], ENT_QUOTES) ?></p>
-    <span>Última revisión: 27 de septiembre de 2026</span>
+    <span>Última revisión: 29 de septiembre de 2026</span>
   </div>
 
   <nav class="legal-index" aria-label="Documentos legales">

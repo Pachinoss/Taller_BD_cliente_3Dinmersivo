@@ -68,4 +68,21 @@ class AppointmentService {
             'ITV y otros servicios' => ['pre_itv', 'itv', 'matriculas', 'otro'],
         ];
     }
+
+    public static function duration(string $service): int {
+        foreach (self::groups() as $group => $keys) {
+            if (in_array($service, $keys, true)) {
+                return match ($group) {
+                    'Mantenimiento y motor' => 120,
+                    'Tecnología y confort', 'Reprogramaciones' => 45,
+                    default => 30,
+                };
+            }
+        }
+        return in_array($service, ['stage_1', 'stage_2', 'stage_3'], true) ? 45 : 0;
+    }
+
+    public static function totalDuration(array $services): int {
+        return array_sum(array_map([self::class, 'duration'], $services));
+    }
 }

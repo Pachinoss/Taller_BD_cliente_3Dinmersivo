@@ -1,7 +1,7 @@
 <main class="booking-page" id="main-content" tabindex="-1">
   <div class="kicker">Motor Performance · Cita para tu coche</div>
   <h1>Volvamos a poner<br><span>tu coche a punto.</span></h1>
-  <p class="booking-lead">Cuéntanos qué necesita tu coche. Elige una fecha y te confirmaremos la cita.</p>
+  <p class="booking-lead">Cuéntanos qué necesita tu coche. Elige un turno de lunes a viernes, de 9:30 a 14:00 o de 16:00 a 18:00. La duración aproximada dependerá de los servicios elegidos.</p>
   <div class="hood-controls"><button type="button" class="btn" id="hood-toggle" aria-pressed="false" disabled>Abrir capó</button></div>
   <div class="booking-layout">
     <form id="booking-form" data-authenticated="<?= empty($_SESSION['user_id']) ? 'false' : 'true' ?>">
@@ -12,7 +12,7 @@
         <?php $options = AppointmentService::options(); foreach (AppointmentService::groups() as $group => $keys): ?>
           <div class="problem-group"><h3><?= htmlspecialchars($group) ?></h3><div class="problem-group-options">
           <?php foreach ($keys as $key): [$label, $description] = $options[$key]; ?>
-            <label class="problem-option"><input type="checkbox" name="servicio" value="<?= htmlspecialchars($key, ENT_QUOTES) ?>" <?= $group === 'Reprogramaciones' ? 'data-reprogramming="true"' : '' ?>><span><strong><?= htmlspecialchars($label, ENT_QUOTES) ?></strong><small><?= htmlspecialchars($description, ENT_QUOTES) ?></small></span></label>
+            <label class="problem-option"><input type="checkbox" name="servicio" value="<?= htmlspecialchars($key, ENT_QUOTES) ?>" data-duration="<?= AppointmentService::duration($key) ?>" <?= $group === 'Reprogramaciones' ? 'data-reprogramming="true"' : '' ?>><span><strong><?= htmlspecialchars($label, ENT_QUOTES) ?></strong><small><?= htmlspecialchars($description, ENT_QUOTES) ?></small></span></label>
           <?php endforeach; ?></div></div>
         <?php endforeach; ?>
         </fieldset>
@@ -31,9 +31,10 @@
           <p><a href="/Taller_BD_cliente/vehicles">Añadir o gestionar mis vehículos →</a></p>
         <?php endif; ?>
         <div class="booking-dates">
-          <div><label for="booking-date">Fecha solicitada</label><input id="booking-date" type="date" min="<?= date('Y-m-d') ?>" required></div>
-          <div><label for="booking-time">Hora solicitada</label><input id="booking-time" type="time" required></div>
+          <div class="booking-date-field"><label for="booking-date">Fecha solicitada</label><input id="booking-date" type="text" placeholder="Elige una fecha" readonly required aria-describedby="booking-schedule-note"><button type="button" id="booking-calendar-toggle" class="booking-calendar-toggle" aria-label="Abrir calendario de citas" aria-expanded="false" aria-controls="booking-calendar">▦</button><div id="booking-calendar" class="booking-calendar" hidden><div class="booking-calendar-header"><button type="button" id="booking-calendar-prev" aria-label="Mes anterior">‹</button><strong id="booking-calendar-month"></strong><button type="button" id="booking-calendar-next" aria-label="Mes siguiente">›</button></div><div class="booking-calendar-weekdays" aria-hidden="true"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div id="booking-calendar-days" class="booking-calendar-days"></div><p class="booking-calendar-legend"><span class="booking-calendar-closed-key"></span> Rojo: taller cerrado</p></div></div>
+          <div><label for="booking-time">Hora solicitada</label><select id="booking-time" required><option value="">Selecciona fecha y servicios</option></select></div>
         </div>
+        <p id="booking-schedule-note" role="status">Cerrado sábados y domingos. Selecciona los servicios para ver la duración aproximada y los turnos disponibles.</p>
       </section>
       <section class="booking-section">
         <div class="booking-heading"><span>03</span><h2>Ubicación opcional</h2></div>
@@ -50,7 +51,7 @@
     <aside class="booking-summary">
       <span class="kicker">Tu próxima visita</span>
       <h2>Tu coche,<br>en buenas manos.</h2>
-      <dl><dt>Servicio</dt><dd id="summary-service">Selecciona un problema</dd><dt>Fecha y hora</dt><dd id="summary-date">Elige cuándo te viene bien</dd></dl>
+      <dl><dt>Servicio</dt><dd id="summary-service">Selecciona un problema</dd><dt>Duración aproximada</dt><dd id="summary-duration">Selecciona un servicio</dd><dt>Fecha y hora</dt><dd id="summary-date">Elige cuándo te viene bien</dd></dl>
       <p>Atendemos exclusivamente coches.</p>
       <p>La solicitud queda pendiente hasta que el taller confirme la disponibilidad.</p>
     </aside>

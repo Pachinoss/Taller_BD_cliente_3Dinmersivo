@@ -51,9 +51,15 @@ final class Seo {
             '@type' => 'AutoRepair',
             '@id' => $url . '#taller',
             'name' => 'JADRIAN MOTOR PERFORMANCE',
+            'legalName' => 'JADRIAN MOTOR PERFORMANCE',
+            'taxID' => 'B93828846',
             'url' => $url,
             'telephone' => '+34919515580',
             'email' => 'motorperformancemp@icloud.com',
+            'openingHoursSpecification' => [
+                ['@type' => 'OpeningHoursSpecification', 'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], 'opens' => '09:30', 'closes' => '14:00'],
+                ['@type' => 'OpeningHoursSpecification', 'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], 'opens' => '16:00', 'closes' => '18:00'],
+            ],
             'address' => [
                 '@type' => 'PostalAddress',
                 'streetAddress' => 'Avenida Fuenlabrada 34, Nave 33',

@@ -20,6 +20,9 @@
           <button type="button" class="footer-account-button" onclick="showAuth('footer-login')">Iniciar sesión</button>
           <a class="footer-register-link" href="/Taller_BD_cliente/register">Crear una cuenta</a>
         <?php endif; ?>
+          <a class="footer-faq-link" href="/Taller_BD_cliente/faq">Preguntas frecuentes</a>
+
+
       </section>
 
       <section class="footer-block" aria-labelledby="footer-contact-title">
@@ -31,7 +34,7 @@
         </address>
         <a class="footer-phone" href="tel:+34919515580">Citas por teléfono: 919 515 580</a>
         <a class="footer-email" href="mailto:motorperformancemp@icloud.com">motorperformancemp@icloud.com</a>
-        <a class="footer-faq-link" href="/Taller_BD_cliente/faq">Preguntas frecuentes</a>
+        <p class="footer-hours"><strong>Horario · lunes a viernes</strong><br>9:30–14:00 y 16:00–18:00</p>
       </section>
 
       <nav class="footer-block footer-legal" aria-labelledby="footer-legal-title">
@@ -57,7 +60,7 @@
           <img src="/Taller_BD_cliente/img/instagram.svg" alt="" width="22" height="22">
         </a>
       </div>
-      <p>© 2026 JADRIAN MOTOR PERFORMANCE</p>
+      <p>© 2026 JADRIAN MOTOR PERFORMANCE · CIF B93828846</p>
       <p>Precisión · Potencia · Control</p>
     </div>
   </footer>

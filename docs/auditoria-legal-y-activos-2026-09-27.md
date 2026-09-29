@@ -30,10 +30,10 @@ La descarga gratuita no equivale a una licencia para cualquier uso. Además, el 
 
 ## Pendientes antes de publicación
 
-1. Incorporar NIF del titular al aviso legal y verificar la dirección comercial completa.
+1. CIF B93828846 y razón social JADRIAN MOTOR PERFORMANCE incorporados al aviso legal el 29/09/2026; verificar que coinciden con la documentación registral y confirmar la dirección comercial completa.
 2. Resolver la licencia del coche Audi activo y conservar prueba del permiso o sustituirlo por un modelo compatible, con los créditos exigidos por su licencia.
 3. Verificar las condiciones de tratamiento de Web3Forms, SMTP, alojamiento y proveedores externos, incluidas posibles transferencias internacionales, y actualizar la política con la información real.
 4. Inspeccionar la red del sitio desplegado por si el proveedor inserta analítica, publicidad o cookies adicionales.
-5. Confirmar horarios reales, precios y condiciones del taller antes de publicarlos. La web no cobra en línea.
+5. Horario facilitado por el titular e incorporado el 29/09/2026: lunes a viernes, 9:30–14:00 y 16:00–18:00. Confirmar precios y condiciones del taller antes de publicarlos. La web no cobra en línea.
 6. Revisar con asesoría profesional la documentación específica del taller: cartel de precios, hojas de reclamaciones, presupuestos, resguardos, facturas y garantías.
 7. Las opciones «DPF off», «SCR off», «EGR off» y otras reprogramaciones necesitan una evaluación legal y técnica caso por caso. El aviso al cliente no autoriza por sí solo una reforma ni sustituye la homologación, las exigencias de emisiones o la ITV. Antes de ofrecerlas a vehículos de uso en vía pública, revisar el Real Decreto 866/2010 y el Manual de Reformas de Vehículos vigente.

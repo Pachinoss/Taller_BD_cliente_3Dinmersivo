@@ -3,6 +3,7 @@
     <span class="kicker">Motor Performance · Contacto</span>
     <h1>Hablemos de<br><span>tu coche.</span></h1>
     <p>Envíanos tu consulta y te responderemos lo antes posible.</p>
+    <p class="contact-visit">Avenida Fuenlabrada 34, Nave 33 · Moraleja de Enmedio<br><strong>Horario:</strong> lunes a viernes, 9:30–14:00 y 16:00–18:00.</p>
   </section>
   <section class="contact-card">
     <div class="booking-heading"><span>01</span><h2>Datos de contacto</h2></div>

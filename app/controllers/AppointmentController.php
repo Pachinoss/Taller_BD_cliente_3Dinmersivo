@@ -21,6 +21,10 @@ class AppointmentController {
             AuthController::reply('Selecciona vehículo, fecha, hora y servicio válidos', 422);
             return;
         }
+        if (!AppointmentSchedule::accepts($date, $time, AppointmentService::totalDuration($services))) {
+            AuthController::reply('Elige un turno laborable en el que quepan todos los servicios antes del cierre.', 422);
+            return;
+        }
         $reprogramming = AppointmentService::isReprogramming($services);
         if ($reprogramming && ($data['aviso_reprogramacion_aceptado'] ?? null) !== true) {
             AuthController::reply('Debes aceptar el aviso de reprogramación antes de enviar la solicitud.', 422);

@@ -62,6 +62,10 @@
     <section class="faq-section" aria-labelledby="faq-contacto">
       <h2 id="faq-contacto">Contacto y visita</h2>
       <details class="faq-item">
+        <summary>¿Cuál es el horario del taller?</summary>
+        <div class="faq-answer"><p>Atendemos de lunes a viernes, de 9:30 a 14:00 y de 16:00 a 18:00.</p></div>
+      </details>
+      <details class="faq-item">
         <summary>¿Dónde está el taller?</summary>
         <div class="faq-answer"><p>Estamos en Avenida Fuenlabrada 34, Nave 33, Moraleja de Enmedio (Madrid).</p></div>
       </details>
