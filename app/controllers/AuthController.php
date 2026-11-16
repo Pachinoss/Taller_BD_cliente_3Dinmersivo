@@ -1,5 +1,10 @@
 <?php
 class AuthController {
+    public function session(): void {
+        $role = !empty($_SESSION['is_admin']) ? 'admin' : (!empty($_SESSION['user_id']) ? 'client' : 'guest');
+        echo json_encode(['csrf' => $_SESSION['csrf'], 'role' => $role]);
+    }
+
     public static function input() {
         $data = json_decode(file_get_contents('php://input'), true);
         if (!is_array($data)) {

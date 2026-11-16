@@ -242,7 +242,7 @@ switch ($action) {
         header('Cache-Control: no-store');
         try {
             $subaction = $parts[1] ?? '';
-            $routes = ['assistant' => 'POST', 'dtc' => 'GET', 'vehicleCatalog' => 'GET', 'vehicles' => 'GET, POST, PUT, DELETE', 'profile' => 'GET, PUT', 'register' => 'POST', 'login' => 'POST', 'adminLogin' => 'POST', 'forgotPassword' => 'POST', 'resetPassword' => 'POST', 'dismissVehiclePrompt' => 'POST', 'logout' => 'POST', 'appointments' => 'GET, POST, PUT, DELETE', 'adminAppointments' => 'PUT, DELETE', 'adminDtc' => 'DELETE'];
+            $routes = ['session' => 'GET', 'adminDashboard' => 'GET', 'assistant' => 'POST', 'dtc' => 'GET', 'vehicleCatalog' => 'GET', 'vehicles' => 'GET, POST, PUT, DELETE', 'profile' => 'GET, PUT', 'register' => 'POST', 'login' => 'POST', 'adminLogin' => 'POST', 'forgotPassword' => 'POST', 'resetPassword' => 'POST', 'dismissVehiclePrompt' => 'POST', 'logout' => 'POST', 'appointments' => 'GET, POST, PUT, DELETE', 'adminAppointments' => 'PUT, DELETE', 'adminDtc' => 'DELETE'];
             if (!isset($routes[$subaction]) || count($parts) !== 2) {
                 http_response_code(404);
                 echo json_encode(['status' => 'error', 'message' => 'Ruta no encontrada']);
@@ -264,7 +264,7 @@ switch ($action) {
                 echo json_encode(['status' => 'error', 'message' => 'Inicia sesión para continuar']);
                 break;
             }
-            if (in_array($subaction, ['adminAppointments', 'adminDtc'], true) && empty($_SESSION['is_admin'])) {
+            if (in_array($subaction, ['adminAppointments', 'adminDtc', 'adminDashboard'], true) && empty($_SESSION['is_admin'])) {
                 http_response_code(403);
                 echo json_encode(['status' => 'error', 'message' => 'Acceso reservado a la administración']);
                 break;
@@ -286,6 +286,8 @@ switch ($action) {
                 (new AppointmentController())->$method();
             } elseif ($subaction === 'adminDtc') {
                 (new AdminDtcController())->delete();
+            } elseif ($subaction === 'adminDashboard') {
+                (new AdminDashboardController())->index();
             } elseif ($subaction === 'profile') {
                 (new AuthController())->profile();
             } else {
