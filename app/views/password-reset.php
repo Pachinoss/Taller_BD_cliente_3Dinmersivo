@@ -1,3 +1,4 @@
+<?php /** @var string $action Ruta seleccionada por index.php. */ ?>
 <main class="password-page" id="main-content" tabindex="-1">
   <section class="password-card">
     <span class="kicker">Área de cliente · Acceso</span>

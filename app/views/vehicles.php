@@ -1,4 +1,6 @@
 <?php
+/** @var bool $showWelcome Indicador de bienvenida preparado por index.php. */
+/** @var array<string, mixed> $dashboardUser Datos del cliente cargados por index.php. */
 $profileName = trim($dashboardUser['nombre'] ?? ($_SESSION['user_name'] ?? 'Cliente'));
 ?>
 <main class="dashboard-page vehicles-page" id="main-content" tabindex="-1">

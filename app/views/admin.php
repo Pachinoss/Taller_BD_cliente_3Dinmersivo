@@ -1,4 +1,6 @@
 <?php
+/** @var array<int, array<string, mixed>> $adminAppointments Citas cargadas por index.php. */
+/** @var array<int, array<string, mixed>> $adminDtcQueries Consultas cargadas por index.php. */
 $serviceOptions = AppointmentService::options();
 $appointmentCount = count($adminAppointments);
 $pendingCount = count(array_filter($adminAppointments, static fn($appointment) => ($appointment['estado'] ?? '') === 'pendiente'));

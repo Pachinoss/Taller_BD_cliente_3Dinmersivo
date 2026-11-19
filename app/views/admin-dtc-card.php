@@ -1,4 +1,6 @@
 <?php
+/** @var array<string, mixed> $query Consulta del bucle de admin.php. */
+/** @var DtcCatalog $dtcCatalog Catálogo preparado por admin.php. */
 $dtcVehicle = !empty($query['dtc_marca']) ? ['marca' => $query['dtc_marca'], 'modelo' => $query['dtc_modelo']] : null;
 $diagnosis = $dtcCatalog->lookup($query['codigo'], $dtcVehicle);
 $consultedAt = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $query['consultado_en']);

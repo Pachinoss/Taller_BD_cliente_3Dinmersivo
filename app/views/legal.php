@@ -1,4 +1,5 @@
 <?php
+/** @var string $legalPage Página legal seleccionada por index.php. */
 $legalDocuments = [
     'privacidad' => [
         'eyebrow' => 'Legal y privacidad',
