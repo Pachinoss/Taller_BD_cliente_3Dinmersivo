@@ -21,3 +21,13 @@ try {
     fwrite(STDOUT, 'ERROR_MESSAGE=' . preg_replace('/password=[^;\s]*/i', 'password=hidden', $error->getMessage()) . PHP_EOL);
     exit(1);
 }
+   
+
+
+
+
+
+
+
+
+
