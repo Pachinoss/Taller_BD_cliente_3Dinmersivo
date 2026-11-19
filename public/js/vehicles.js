@@ -1,11 +1,38 @@
 export function initializeVehicles() {
 const form = document.getElementById('vehicle-form');
+let retainedPhotos = [];
+let previewUrls = [];
+function clearPreviews() { previewUrls.forEach(url => URL.revokeObjectURL(url)); previewUrls = []; }
+function showPhotoEditor() {
+    const container = document.getElementById('vehicle-photo-editor');
+    container.replaceChildren();
+    retainedPhotos.forEach(url => {
+        const item = document.createElement('div');
+        const img = document.createElement('img'); img.src = url; img.alt = 'Foto guardada del vehículo'; img.referrerPolicy = 'no-referrer';
+        const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn'; remove.textContent = 'Quitar foto';
+        remove.onclick = () => { retainedPhotos = retainedPhotos.filter(photo => photo !== url); showPhotoEditor(); };
+        item.append(img, remove); container.append(item);
+    });
+    previewUrls.forEach((url, index) => {
+        const img = document.createElement('img'); img.src = url; img.alt = 'Nueva foto ' + (index + 1) + ' pendiente de guardar'; container.append(img);
+    });
+}
 if (!form || form.dataset.initialized) return;
 form.dataset.initialized = 'true';
 const message = document.getElementById('vehicle-message');
 const addPanel = document.getElementById('add-vehicle-panel');
 const garagePanel = document.getElementById('garage-panel');
 const field = name => document.getElementById('vehicle-' + name);
+field('photos').addEventListener('change', () => {
+    clearPreviews();
+    const files = [...field('photos').files];
+    if (files.length + retainedPhotos.length > 5 || files.some(file => file.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type))) {
+        field('photos').value = ''; showPhotoEditor(); window.showToast('Selecciona hasta 5 fotos JPG, PNG o WebP, de 5 MB como máximo.', true); return;
+    }
+    previewUrls = files.map(file => URL.createObjectURL(file));
+    showPhotoEditor();
+    message.textContent = files.length ? 'Fotos seleccionadas. Pulsa «Guardar vehículo» para subirlas y actualizar tu foto de perfil.' : '';
+});
 const catalogStatus = document.getElementById('vehicle-catalog-status');
 const retryCatalog = document.getElementById('vehicle-catalog-retry');
 let catalogVersion = 0;
@@ -87,8 +114,11 @@ if (dtcForm && !dtcForm.dataset.initialized) {
     const dtcInput = document.getElementById('dtc-code');
     const dtcResult = document.getElementById('dtc-result');
     const dtcError = document.getElementById('dtc-error');
+    const dtcVehicle = document.getElementById('dtc-vehicle');
+    dtcVehicle.addEventListener('change', () => { dtcResult.hidden = true; dtcError.hidden = true; });
     dtcInput.addEventListener('input', () => {
         dtcInput.value = dtcInput.value.toUpperCase().replace(/[^PBCU0-9A-F\s-]/g, '').slice(0, 6);
+        dtcResult.hidden = true;
     });
     dtcForm.addEventListener('submit', async event => {
         event.preventDefault();
@@ -96,9 +126,12 @@ if (dtcForm && !dtcForm.dataset.initialized) {
         if (button.disabled) return;
         dtcError.hidden = true;
         dtcResult.hidden = true;
-        button.disabled = true;
+        const controls = [button, dtcVehicle, dtcInput];
+        controls.forEach(control => { control.disabled = true; });
         try {
-            const result = await window.apiRequest('dtc?code=' + encodeURIComponent(dtcInput.value));
+            const params = new URLSearchParams({ code: dtcInput.value });
+            if (dtcVehicle.value) params.set('vehiculo_id', dtcVehicle.value);
+            const result = await window.apiRequest('dtc?' + params.toString());
             dtcInput.value = result.code;
             document.getElementById('dtc-result-code').textContent = result.code;
             document.getElementById('dtc-result-origin').textContent = result.origin;
@@ -112,11 +145,26 @@ if (dtcForm && !dtcForm.dataset.initialized) {
                 document.getElementById(`dtc-result-${name}`).textContent = result[name] || '';
             });
             document.getElementById('dtc-result-note').hidden = result.known;
+            document.getElementById('dtc-vehicle-note').textContent = (result.vehicle ? `${result.vehicle.marca} ${result.vehicle.modelo}. ` : '') + (result.vehicle_note || '');
+            const reference = result.vehicle_reference;
+            document.getElementById('dtc-vehicle-reference').hidden = !reference;
+            document.getElementById('dtc-reference-scope').textContent = reference?.scope || '';
+            document.getElementById('dtc-reference-guidance').textContent = reference?.guidance || '';
+            const sources = document.getElementById('dtc-sources');
+            sources.replaceChildren();
+            const seenSources = new Set();
+            [reference?.source, result.source].filter(Boolean).forEach(source => {
+                if (seenSources.has(source.url)) return;
+                try { if (new URL(source.url).protocol !== 'https:') return; } catch { return; }
+                const link = document.createElement('a');
+                link.href = source.url; link.textContent = source.title; link.target = '_blank'; link.rel = 'noopener noreferrer';
+                sources.append(link); seenSources.add(source.url);
+            });
             dtcResult.hidden = false;
         } catch (error) {
             dtcError.textContent = error.message;
             dtcError.hidden = false;
-        } finally { button.disabled = false; }
+        } finally { controls.forEach(control => { control.disabled = false; }); }
     });
 }
 function confirmAction(title, text, label) {
@@ -169,7 +217,7 @@ async function loadAppointments() {
         when.dateTime = appointment.fecha_cita;
         when.textContent = Number.isNaN(date.getTime()) ? appointment.fecha_cita : new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeStyle: 'short' }).format(date);
         const vehicle = document.createElement('p');
-        vehicle.textContent = `${appointment.marca} ${appointment.modelo} · ${appointment.matricula}`;
+        vehicle.textContent = `${appointment.marca} ${appointment.modelo} · ${appointment.matricula}${appointment.vehiculo_archivado_en ? ' · Vehículo archivado' : ''}`;
         card.append(heading, when, vehicle);
         if (appointment.descripcion) {
             const description = document.createElement('p');
@@ -210,6 +258,15 @@ async function loadAppointments() {
 }
 async function loadVehicles() {
     const vehicles = await window.apiRequest('vehicles');
+    if (!form.isConnected) return;
+    const dtcVehicle = document.getElementById('dtc-vehicle');
+    if (dtcVehicle) {
+        const previous = dtcVehicle.value;
+        dtcVehicle.replaceChildren(new Option('Consulta general (sin vehículo)', ''));
+        vehicles.forEach(vehicle => dtcVehicle.append(new Option(`${vehicle.marca} ${vehicle.modelo} · ${vehicle.matricula}`, String(vehicle.id))));
+        dtcVehicle.value = vehicles.some(vehicle => String(vehicle.id) === previous) ? previous : (vehicles.length === 1 ? String(vehicles[0].id) : '');
+    }
+    form.dispatchEvent(new CustomEvent('vehicle-photos-loaded', { detail: vehicles }));
     const list = document.getElementById('vehicle-list');
     list.replaceChildren();
     document.getElementById('garage-count').textContent = `${vehicles.length} ${vehicles.length === 1 ? 'vehículo guardado' : 'vehículos guardados'}`;
@@ -235,14 +292,17 @@ async function loadVehicles() {
             loadMakes(vehicle);
             field('plate').value = vehicle.matricula;
             field('km').value = vehicle.km_actual ?? 0;
+            clearPreviews();
+            field('photos').value = '';
+            retainedPhotos = [...(vehicle.fotos_urls || [])]; showPhotoEditor();
             field('form-title').textContent = 'Editar vehículo';
             field('brand').focus();
         };
         const remove = document.createElement('button');
         remove.className = 'btn';
-        remove.textContent = 'Eliminar';
+        remove.textContent = 'Archivar';
         remove.onclick = async () => {
-            if (!await confirmAction('Eliminar vehículo', `Se eliminarán definitivamente ${vehicle.marca} ${vehicle.modelo} (${vehicle.matricula}) y todas sus citas vinculadas. Esta acción no se puede deshacer.`, 'Eliminar vehículo')) return;
+            if (!await confirmAction('Archivar vehículo', `${vehicle.marca} ${vehicle.modelo} (${vehicle.matricula}) dejará de aparecer en tu garaje. Sus citas y datos se conservarán. No puede tener citas futuras pendientes o confirmadas, ni un trabajo confirmado todavía en curso.`, 'Archivar vehículo')) return;
             remove.disabled = true;
             try {
                 const result = await window.apiRequest('vehicles', { id: vehicle.id }, 'DELETE');
@@ -254,12 +314,27 @@ async function loadVehicles() {
             } catch (error) { message.textContent = error.message; window.showToast(error.message, true); }
             finally { remove.disabled = false; }
         };
-        card.append(title, details, edit, remove);
+        card.append(title, details);
+        const gallery = document.createElement('div');
+        gallery.className = 'vehicle-photo-gallery';
+        (vehicle.fotos_urls || []).forEach((url, index) => {
+            try { if (!['http:', 'https:'].includes(new URL(url, window.location.origin).protocol)) return; } catch { return; }
+            const photo = document.createElement('img');
+            photo.src = url;
+            photo.alt = 'Foto ' + (index + 1) + ' de ' + vehicle.marca + ' ' + vehicle.modelo;
+            photo.loading = 'lazy';
+            photo.referrerPolicy = 'no-referrer';
+            photo.addEventListener('error', () => { photo.replaceWith(document.createTextNode('Foto no disponible')); }, { once: true });
+            gallery.append(photo);
+        });
+        if (gallery.childElementCount) card.append(gallery);
+        card.append(edit, remove);
         list.append(card);
     });
 }
 form.addEventListener('reset', () => {
     editingVehicle = null;
+    clearPreviews(); retainedPhotos = []; showPhotoEditor();
     catalogVersion++;
     setTimeout(() => { if (form.isConnected) loadMakes(); }, 0);
     field('id').value = '';
@@ -274,9 +349,15 @@ form.addEventListener('submit', async event => {
         return;
     }
     button.disabled = true;
-    const data = { id: field('id').value, marca: field('brand').value, modelo: field('model').value, matricula: field('plate').value, km_actual: field('km').value };
+    const data = { id: field('id').value, marca: field('brand').value, modelo: field('model').value, matricula: field('plate').value, km_actual: field('km').value, fotos_urls: retainedPhotos };
     try {
-        const result = await window.apiRequest('vehicles', data, data.id ? 'PUT' : 'POST');
+        const photos = [...field('photos').files];
+        if (photos.length + retainedPhotos.length > 5) throw new Error('Puedes guardar hasta cinco fotos por vehículo.');
+        if (photos.some(file => file.size > 5 * 1024 * 1024)) throw new Error('Cada foto debe ocupar como máximo 5 MB.');
+        const upload = new FormData();
+        upload.append('payload', JSON.stringify(data));
+        photos.forEach(file => upload.append('photos[]', file));
+        const result = await window.apiRequest('vehicles', upload, 'POST');
         message.textContent = result.message;
         form.reset();
         await loadVehicles();

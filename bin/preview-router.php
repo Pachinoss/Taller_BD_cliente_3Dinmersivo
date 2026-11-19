@@ -25,7 +25,7 @@ $file = realpath($root . '/' . $relative);
 $extension = strtolower(pathinfo($relative, PATHINFO_EXTENSION));
 $types = ['html' => 'text/html; charset=utf-8', 'css' => 'text/css', 'js' => 'text/javascript', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'svg' => 'image/svg+xml', 'webp' => 'image/webp', 'glb' => 'model/gltf-binary', 'ico' => 'image/x-icon', 'woff2' => 'font/woff2'];
 $publicAsset = preg_match('~^(?:public/(?:css|js|img|models)/|img/)~', $relative);
-if (($relative === 'pruebas.html' || $publicAsset) && isset($types[$extension]) && $file && str_starts_with($file, $root . '/') && is_file($file)) {
+if (($relative === 'pruebas.html' || $publicAsset) && isset($types[$extension]) && $file && str_starts_with($file, $root . DIRECTORY_SEPARATOR) && is_file($file)) {
     header('Content-Type: ' . $types[$extension]);
     header('X-Content-Type-Options: nosniff');
     readfile($file);

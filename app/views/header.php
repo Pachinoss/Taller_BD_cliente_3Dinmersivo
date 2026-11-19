@@ -32,7 +32,7 @@
   <title><?= htmlspecialchars($seoTitle, ENT_QUOTES, 'UTF-8') ?></title>
   <link rel="icon" type="image/png" href="/Taller_BD_cliente/img/Logo.png">
   <link rel="preload" as="image" href="/Taller_BD_cliente/img/Logo.webp">
-  <link rel="stylesheet" href="/Taller_BD_cliente/public/css/style.css">
+  <link rel="stylesheet" href="/Taller_BD_cliente/public/css/style.css?v=<?= filemtime(__DIR__ . '/../../public/css/style.css') ?>">
   <?php if (($action ?? '') === 'admin'): ?>
   <link rel="preload" as="image" href="/Taller_BD_cliente/img/admin-taller-persiana.webp">
   <?php endif; ?>

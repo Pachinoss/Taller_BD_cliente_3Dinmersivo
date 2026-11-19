@@ -88,7 +88,7 @@ function refreshSchedule() {
     }
     if ([...time.options].some(option => option.value === previousTime)) time.value = previousTime;
     time.disabled = !date.value || Boolean(weekend) || Boolean(pastDate) || !duration || time.options.length === 1;
-    scheduleNote.textContent = weekend ? 'El taller cierra sábados y domingos. Elige un día de lunes a viernes.' : !duration ? 'Cerrado sábados y domingos. Selecciona los servicios para ver la duración aproximada y los turnos disponibles.' : time.options.length === 1 && date.value ? 'No quedan turnos que permitan completar estos servicios en la fecha elegida. Selecciona otro día.' : `Duración aproximada: ${formatDuration(duration)}. Los turnos disponibles respetan el cierre de 14:00 a 16:00 y el de las 18:00.`;
+    scheduleNote.textContent = weekend ? 'El taller cierra sábados y domingos. Elige un día de lunes a viernes.' : !duration ? 'Cerrado sábados y domingos. Selecciona los servicios para ver la duración aproximada y las horas solicitables.' : time.options.length === 1 && date.value ? 'No hay horas en las que quepan estos servicios antes del cierre. Selecciona otro día.' : `Duración aproximada: ${formatDuration(duration)}. Las horas solicitables respetan el cierre de 14:00 a 16:00 y el de las 18:00. El taller comprobará la disponibilidad antes de confirmar.`;
 }
 function update() {
     refreshSchedule();

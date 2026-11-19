@@ -1,6 +1,6 @@
 <?php
 final class AppointmentSchedule {
-    public static function slots(int $duration = 30): array {
+    public static function slots(int $duration = 15): array {
         $slots = [];
         if ($duration < 1) return $slots;
         foreach ([['09:30', '14:00'], ['16:00', '18:00']] as [$start, $end]) {
@@ -11,7 +11,7 @@ final class AppointmentSchedule {
         return $slots;
     }
 
-    public static function accepts(DateTimeImmutable $date, string $time, int $duration = 30): bool {
+    public static function accepts(DateTimeImmutable $date, string $time, int $duration = 15): bool {
         return (int) $date->format('N') <= 5 && in_array($time, self::slots($duration), true);
     }
 

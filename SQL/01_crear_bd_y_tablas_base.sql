@@ -8,6 +8,7 @@ SET NAMES utf8mb4;
 CREATE TABLE IF NOT EXISTS `usuarios` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `nombre` VARCHAR(100) NOT NULL,
+  `foto_perfil_url` VARCHAR(2048) DEFAULT NULL,
   `email` VARCHAR(100) NOT NULL,
   `password` VARCHAR(255) NOT NULL,
   `telefono` VARCHAR(20) DEFAULT NULL,
@@ -18,10 +19,12 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
 CREATE TABLE IF NOT EXISTS `vehiculos` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `usuario_id` INT DEFAULT NULL,
+  `archivado_en` DATETIME DEFAULT NULL,
   `marca` VARCHAR(50) DEFAULT NULL,
   `modelo` VARCHAR(50) DEFAULT NULL,
   `matricula` VARCHAR(20) DEFAULT NULL,
   `km_actual` INT DEFAULT NULL,
+  `fotos_urls` JSON DEFAULT NULL,
   `modelo_3d_url` VARCHAR(255) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `usuario_id` (`usuario_id`),

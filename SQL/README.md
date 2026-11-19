@@ -26,6 +26,10 @@ Alternativamente, para recorrer los cambios en orden, ejecutar **01 → 02 → 0
 
 ## Actualizar una instalación existente
 
+La actualización de agenda e historial requiere también `14_agenda_y_archivo_vehiculos.sql`: añade `vehiculos.archivado_en` y el bloqueo transaccional `taller_agenda_lock`. No borra datos. Para el hosting, `dist/actualizacion-agenda-historial.sql` reúne las migraciones 13 y 14.
+
+Para la actualización OBD2 por vehículo, seleccionar la base de destino y ejecutar `13_dtc_por_vehiculo.sql` antes de subir los nuevos archivos PHP. Añade `consultas_dtc.vehiculo_id` sin borrar consultas. La guía está en `docs/obd2-y-tiempos.md`.
+
 Con las tres tablas base ya creadas, ejecutar **02 → 03 → 04 → 05 → 08 → 09 → 10**. Los añadidos comprueban si la columna existe y las tablas auxiliares se crean solo si faltan. Se pueden volver a ejecutar estas migraciones sobre el esquema de este proyecto. `CREATE TABLE IF NOT EXISTS` del archivo 00 no actualiza columnas de tablas existentes.
 
 Si el alojamiento no permite `CREATE DATABASE`, crear/seleccionar la base de datos desde su panel y adaptar `USE` en los archivos. Mantener el mismo nombre en `.env`. Estos archivos usan `utf8mb4_0900_ai_ci`, como la base actual; esa intercalación requiere MySQL 8 y no es directamente compatible con MariaDB.

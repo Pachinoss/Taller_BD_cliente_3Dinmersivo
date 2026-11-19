@@ -1,4 +1,6 @@
 <?php
+/* Copyright (c) 2026 GermaX. Todos los derechos reservados.
+Consulta COPYRIGHT.txt para el aviso de autoría del proyecto. */
 // Simple MVC Router & Layout Engine
 
 ini_set('display_errors', '0');
@@ -213,9 +215,10 @@ switch ($action) {
         $pageScript = 'admin-main.js';
         $adminDb = (new Database())->getConnection();
         $adminAppointments = (new Appointment($adminDb))->forAdmin();
+        $adminMailVehicles = (new Vehicle($adminDb))->forAdminContact();
         $adminDtcQueries = (new DtcQuery($adminDb))->forAdmin();
         $dtcCatalog = new DtcCatalog();
-        $adminDtcQueries = array_values(array_filter($adminDtcQueries, static fn($query) => $dtcCatalog->lookup($query['codigo'])['known']));
+        $adminDtcQueries = array_values(array_filter($adminDtcQueries, static fn($query) => $dtcCatalog->lookup($query['codigo'], !empty($query['dtc_marca']) ? ['marca' => $query['dtc_marca'], 'modelo' => $query['dtc_modelo']] : null)['known']));
         include __DIR__ . '/app/views/header.php';
         include __DIR__ . '/app/views/admin.php';
         include __DIR__ . '/app/views/footer.php';
@@ -230,6 +233,8 @@ switch ($action) {
         $pageScript = 'dashboard.js';
         $dashboardDb = (new Database())->getConnection();
         $dashboardUser = (new User($dashboardDb))->findById($_SESSION['user_id']);
+        $dashboardPhotos = (new Vehicle($dashboardDb))->photosForUser((int) $_SESSION['user_id']);
+        if (!in_array($dashboardUser['foto_perfil_url'] ?? '', $dashboardPhotos, true)) $dashboardUser['foto_perfil_url'] = $dashboardPhotos[0] ?? '';
         $showWelcome = !empty($_SESSION['just_logged_in']);
         unset($_SESSION['just_logged_in']);
         include __DIR__ . '/app/views/header.php';
@@ -242,7 +247,7 @@ switch ($action) {
         header('Cache-Control: no-store');
         try {
             $subaction = $parts[1] ?? '';
-            $routes = ['assistant' => 'POST', 'dtc' => 'GET', 'vehicleCatalog' => 'GET', 'vehicles' => 'GET, POST, PUT, DELETE', 'profile' => 'GET, PUT', 'register' => 'POST', 'login' => 'POST', 'adminLogin' => 'POST', 'forgotPassword' => 'POST', 'resetPassword' => 'POST', 'dismissVehiclePrompt' => 'POST', 'logout' => 'POST', 'appointments' => 'GET, POST, PUT, DELETE', 'adminAppointments' => 'PUT, DELETE', 'adminDtc' => 'DELETE'];
+            $routes = ['session' => 'GET', 'adminDashboard' => 'GET', 'assistant' => 'POST', 'dtc' => 'GET', 'vehicleCatalog' => 'GET', 'vehicles' => 'GET, POST, PUT, DELETE', 'profile' => 'GET, PUT', 'register' => 'POST', 'login' => 'POST', 'adminLogin' => 'POST', 'forgotPassword' => 'POST', 'resetPassword' => 'POST', 'dismissVehiclePrompt' => 'POST', 'logout' => 'POST', 'appointments' => 'GET, POST, PUT, DELETE', 'adminAppointments' => 'PUT, DELETE', 'adminDtc' => 'DELETE', 'adminVehicleEmail' => 'POST'];
             if (!isset($routes[$subaction]) || count($parts) !== 2) {
                 http_response_code(404);
                 echo json_encode(['status' => 'error', 'message' => 'Ruta no encontrada']);
@@ -264,7 +269,7 @@ switch ($action) {
                 echo json_encode(['status' => 'error', 'message' => 'Inicia sesión para continuar']);
                 break;
             }
-            if (in_array($subaction, ['adminAppointments', 'adminDtc'], true) && empty($_SESSION['is_admin'])) {
+            if (in_array($subaction, ['adminAppointments', 'adminDtc', 'adminVehicleEmail', 'adminDashboard'], true) && empty($_SESSION['is_admin'])) {
                 http_response_code(403);
                 echo json_encode(['status' => 'error', 'message' => 'Acceso reservado a la administración']);
                 break;
@@ -284,8 +289,12 @@ switch ($action) {
             } elseif ($subaction === 'adminAppointments') {
                 $method = $_SERVER['REQUEST_METHOD'] === 'DELETE' ? 'deleteByAdmin' : 'updateStatus';
                 (new AppointmentController())->$method();
+            } elseif ($subaction === 'adminVehicleEmail') {
+                (new AdminVehicleEmailController())->send();
             } elseif ($subaction === 'adminDtc') {
                 (new AdminDtcController())->delete();
+            } elseif ($subaction === 'adminDashboard') {
+                (new AdminDashboardController())->index();
             } elseif ($subaction === 'profile') {
                 (new AuthController())->profile();
             } else {

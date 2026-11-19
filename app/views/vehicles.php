@@ -12,13 +12,20 @@ $profileName = trim($dashboardUser['nombre'] ?? ($_SESSION['user_name'] ?? 'Clie
     <div><span class="kicker">Área de cliente</span><h1>Tu panel</h1><p>Gestiona tus datos y vehículos desde un único lugar.</p></div>
   </section>
   <div class="dashboard-overview">
-    <article class="dashboard-card">
+    <article class="dashboard-card profile-card">
+      <div class="profile-card-details">
       <span class="kicker">Tus datos</span>
       <h2><?= htmlspecialchars($profileName) ?></h2>
       <dl><dt>Correo</dt><dd><?= htmlspecialchars($dashboardUser['email'] ?? '') ?></dd><dt>Teléfono</dt><dd><?= htmlspecialchars($dashboardUser['telefono'] ?? '') ?></dd></dl>
       <details class="profile-editor"><summary>Editar mis datos</summary>
         <form id="profile-form"><label for="profile-name">Nombre</label><input id="profile-name" maxlength="100" value="<?= htmlspecialchars($profileName, ENT_QUOTES) ?>" required><label for="profile-phone">Teléfono</label><input id="profile-phone" maxlength="20" value="<?= htmlspecialchars($dashboardUser['telefono'] ?? '', ENT_QUOTES) ?>" required><label for="profile-email">Correo electrónico</label><input id="profile-email" type="email" maxlength="100" value="<?= htmlspecialchars($dashboardUser['email'] ?? '', ENT_QUOTES) ?>" required><button class="btn" type="submit">Guardar datos</button></form>
       </details>
+      </div>
+      <button type="button" id="profile-photo-button" class="profile-photo-button" aria-label="Cambiar foto de perfil" aria-haspopup="dialog" data-selected="<?= htmlspecialchars($dashboardUser['foto_perfil_url'] ?? '', ENT_QUOTES) ?>">
+        <img id="profile-photo" alt="Tu foto de perfil" referrerpolicy="no-referrer" <?php if (!empty($dashboardUser['foto_perfil_url'])): ?>src="<?= htmlspecialchars($dashboardUser['foto_perfil_url'], ENT_QUOTES) ?>"<?php else: ?>hidden<?php endif; ?>>
+        <span id="profile-photo-empty" <?= !empty($dashboardUser['foto_perfil_url']) ? 'hidden' : '' ?>>Tu primera foto aparecerá aquí</span>
+        <span class="profile-photo-caption">Cambiar foto</span>
+      </button>
     </article>
   </div>
   <p id="vehicle-message" class="dashboard-feedback" role="status"></p>
@@ -39,6 +46,10 @@ $profileName = trim($dashboardUser['nombre'] ?? ($_SESSION['user_name'] ?? 'Clie
         <input id="vehicle-plate" maxlength="20" required>
         <label for="vehicle-km">Kilometraje</label>
         <input type="number" id="vehicle-km" min="0" max="2147483647" step="1" value="0" required>
+        <label for="vehicle-photos">Fotos del vehículo (opcional)</label>
+        <input id="vehicle-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="vehicle-photos-help">
+        <small id="vehicle-photos-help">Selecciona hasta 5 fotos JPG, PNG o WebP de tu dispositivo (máximo 5 MB cada una). Se subirán al guardar el vehículo.</small>
+        <div id="vehicle-photo-editor" class="vehicle-photo-gallery"></div>
         <button type="submit" class="btn primary">Guardar vehículo</button>
         <button type="reset" class="btn">Cancelar</button>
       </form>
@@ -63,6 +74,8 @@ $profileName = trim($dashboardUser['nombre'] ?? ($_SESSION['user_name'] ?? 'Clie
       <summary><span class="module-number">05</span><span><strong>Diagnóstico OBD2</strong><small>Consulta el significado de tu código DTC</small></span><span class="module-chevron" aria-hidden="true">⌄</span></summary>
       <div class="module-content">
         <form id="dtc-form" class="dtc-form">
+          <label for="dtc-vehicle">Vehículo que muestra el código</label>
+          <select id="dtc-vehicle" name="vehiculo_id"><option value="">Consulta general (sin vehículo)</option></select>
           <label for="dtc-code">Código mostrado por el OBD2</label>
           <div class="dtc-search"><input id="dtc-code" name="code" maxlength="6" autocomplete="off" spellcheck="false" placeholder="Ejemplo: P0300" required><button class="btn primary" type="submit">Consultar código DTC</button></div>
           <small>El código orienta sobre el sistema afectado. No sustituye una comprobación mecánica.</small>
@@ -78,6 +91,13 @@ $profileName = trim($dashboardUser['nombre'] ?? ($_SESSION['user_name'] ?? 'Clie
             <dt data-dtc-field="severity">Nivel</dt><dd id="dtc-result-severity" data-dtc-field="severity"></dd>
             <dt>Diagnóstico inicial</dt><dd id="dtc-result-recommendation"></dd>
           </dl>
+          <p id="dtc-vehicle-note"></p>
+          <section id="dtc-vehicle-reference" class="dtc-vehicle-reference" hidden>
+            <h4>Referencia del fabricante para tu vehículo</h4>
+            <p id="dtc-reference-scope"></p>
+            <p id="dtc-reference-guidance"></p>
+          </section>
+          <div id="dtc-sources" class="dtc-sources"></div>
           <p id="dtc-result-note" hidden>Este código puede depender de la marca y el modelo. Acude al taller para obtener un diagnóstico más preciso.</p>
           <a class="btn" href="/Taller_BD_cliente/cita">Pedir revisión</a>
         </article>
@@ -85,6 +105,13 @@ $profileName = trim($dashboardUser['nombre'] ?? ($_SESSION['user_name'] ?? 'Clie
       </div>
     </details>
   </div>
+<dialog id="profile-photo-dialog" class="dashboard-confirm" aria-labelledby="profile-photo-title">
+  <h2 id="profile-photo-title">Elige tu foto de perfil</h2>
+  <p>Selecciona una de las fotos que has subido a tus vehículos.</p>
+  <div id="profile-photo-options" class="vehicle-photo-gallery"></div>
+  <p id="profile-photo-status" role="status"></p>
+  <form method="dialog"><button class="btn">Cerrar</button></form>
+</dialog>
 <dialog id="dashboard-confirm" class="dashboard-confirm" aria-labelledby="dashboard-confirm-title" aria-describedby="dashboard-confirm-message">
   <form method="dialog">
     <span class="kicker">Motor Performance</span>

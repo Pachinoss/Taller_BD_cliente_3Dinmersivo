@@ -6,6 +6,13 @@ if (PHP_SAPI !== 'cli') {
 }
 require_once __DIR__ . '/database.php';
 $db = (new Database())->getConnection();
+$db->exec('CREATE TABLE IF NOT EXISTS taller_agenda_lock (id TINYINT NOT NULL PRIMARY KEY) ENGINE=InnoDB');
+$db->exec('INSERT IGNORE INTO taller_agenda_lock (id) VALUES (1)');
+$vehicleArchiveColumns = $db->query('SHOW COLUMNS FROM vehiculos')->fetchAll(PDO::FETCH_COLUMN);
+if (!in_array('archivado_en', $vehicleArchiveColumns, true)) {
+    $db->exec('ALTER TABLE vehiculos ADD COLUMN archivado_en DATETIME NULL');
+    echo "Archivo de vehículos preparado.\n";
+}
 $columns = $db->query('SHOW COLUMNS FROM citas')->fetchAll(PDO::FETCH_COLUMN);
 if (!in_array('servicio', $columns, true)) {
     $db->exec('ALTER TABLE citas ADD COLUMN servicio VARCHAR(50) NULL');
@@ -60,6 +67,11 @@ $db->exec('CREATE TABLE IF NOT EXISTS consultas_dtc (
     CONSTRAINT consultas_dtc_usuario_fk FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
 echo "Consultas DTC sincronizadas con administración.\n";
+$dtcColumns = $db->query('SHOW COLUMNS FROM consultas_dtc')->fetchAll(PDO::FETCH_COLUMN);
+if (!in_array('vehiculo_id', $dtcColumns, true)) {
+    $db->exec('ALTER TABLE consultas_dtc ADD COLUMN vehiculo_id INT NULL AFTER usuario_id');
+    echo "Vehículo de la consulta DTC preparado.\n";
+}
 
 $db->exec('CREATE TABLE IF NOT EXISTS password_resets (
     id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -72,3 +84,15 @@ $db->exec('CREATE TABLE IF NOT EXISTS password_resets (
     CONSTRAINT password_resets_usuario_fk FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
 echo "Recuperación de contraseña preparada.\n";
+
+$vehicleColumns = $db->query('SHOW COLUMNS FROM vehiculos')->fetchAll(PDO::FETCH_COLUMN);
+if (!in_array('fotos_urls', $vehicleColumns, true)) {
+    $db->exec('ALTER TABLE vehiculos ADD COLUMN fotos_urls JSON NULL');
+    echo "Fotos de vehículos preparadas.\n";
+}
+
+$userColumns = $db->query('SHOW COLUMNS FROM usuarios')->fetchAll(PDO::FETCH_COLUMN);
+if (!in_array('foto_perfil_url', $userColumns, true)) {
+    $db->exec('ALTER TABLE usuarios ADD COLUMN foto_perfil_url VARCHAR(2048) NULL');
+    echo "Foto de perfil preparada.\n";
+}

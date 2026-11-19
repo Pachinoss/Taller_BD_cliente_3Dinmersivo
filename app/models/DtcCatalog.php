@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/DtcVehicleKnowledge.php';
 class DtcCatalog {
     private const DATA_FILE = __DIR__ . '/../data/dtc_obd2.csv';
     private static ?array $importedCodes = null;
@@ -37,7 +38,7 @@ class DtcCatalog {
         'B0020' => ['Fallo relacionado con el circuito del airbag lateral izquierdo', 'No manipules el sistema de airbag; solicita diagnóstico profesional.'],
     ];
 
-    public function lookup(string $input): array {
+    public function lookup(string $input, ?array $vehicle = null): array {
         $code = strtoupper(preg_replace('/[\s-]+/', '', trim($input)) ?? '');
         if (!preg_match('/^[PBCU][0-3][0-9A-F]{3}$/', $code)) {
             throw new InvalidArgumentException('Introduce un código DTC válido, por ejemplo P0300.');
@@ -46,18 +47,24 @@ class DtcCatalog {
         $origins = ['0' => 'Código genérico OBD2', '1' => 'Código específico del fabricante', '2' => 'Código OBD2; su definición puede variar según el sistema', '3' => 'Código genérico o específico según el fabricante'];
         $imported = self::importedCodes()[$code] ?? null;
         $legacy = self::CODES[$code] ?? null;
-        $known = $imported !== null || $legacy !== null;
+        $extra = DtcVehicleKnowledge::extra($code);
+        $reference = $vehicle !== null ? DtcVehicleKnowledge::reference($code, $vehicle) : null;
+        $known = $imported !== null || $legacy !== null || $extra !== null || !empty($reference['meaning']);
         return [
             'code' => $code,
             'system' => $systems[$code[0]],
             'origin' => $origins[$code[1]],
             'known' => $known,
-            'meaning' => $imported['description'] ?? $legacy[0] ?? 'No hemos encontrado información suficiente para interpretar este código DTC.',
-            'category' => $imported['category'] ?? null,
+            'meaning' => $reference['meaning'] ?? $imported['description'] ?? $legacy[0] ?? $extra['meaning'] ?? 'No hemos encontrado información suficiente para interpretar este código DTC.',
+            'category' => $imported['category'] ?? $extra['category'] ?? null,
             'causes' => $imported['causes'] ?? null,
             'symptoms' => $imported['symptoms'] ?? null,
             'severity' => $imported['severity'] ?? null,
-            'recommendation' => $imported['diagnosis'] ?? $legacy[1] ?? 'Acude al taller para realizar un diagnóstico más completo y preciso antes de sustituir piezas.',
+            'recommendation' => $imported['diagnosis'] ?? $legacy[1] ?? $extra['recommendation'] ?? 'Acude al taller para realizar un diagnóstico más completo y preciso antes de sustituir piezas.',
+            'vehicle' => $vehicle !== null ? ['marca' => $vehicle['marca'], 'modelo' => $vehicle['modelo']] : null,
+            'vehicle_reference' => $reference,
+            'vehicle_note' => $vehicle === null ? 'Selecciona tu vehículo para buscar referencias del fabricante.' : ($reference === null ? 'No hay una referencia específica verificada para esta combinación de código, marca y modelo. Se muestra la orientación general disponible.' : $reference['applicability']),
+            'source' => $extra['source'] ?? null,
         ];
     }
 

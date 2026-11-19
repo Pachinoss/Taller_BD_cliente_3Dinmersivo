@@ -73,13 +73,13 @@ class AppointmentService {
         foreach (self::groups() as $group => $keys) {
             if (in_array($service, $keys, true)) {
                 return match ($group) {
-                    'Mantenimiento y motor' => 120,
-                    'Tecnología y confort', 'Reprogramaciones' => 45,
-                    default => 30,
+                    'Mantenimiento y motor' => 105,
+                    'Tecnología y confort', 'Reprogramaciones' => 30,
+                    default => 15,
                 };
             }
         }
-        return in_array($service, ['stage_1', 'stage_2', 'stage_3'], true) ? 45 : 0;
+        return in_array($service, ['stage_1', 'stage_2', 'stage_3'], true) ? 30 : 0;
     }
 
     public static function totalDuration(array $services): int {

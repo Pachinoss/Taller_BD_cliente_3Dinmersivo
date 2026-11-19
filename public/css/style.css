@@ -1,3 +1,5 @@
+/* Copyright (c) 2026 GermaX. Todos los derechos reservados.
+Consulta COPYRIGHT.txt para el aviso de autoría del proyecto. */
 :root {
     --red: #ff2a2a;
     --red2: #9c0000;
@@ -1108,7 +1110,8 @@ body.login-scene #login-modal .modal-content { background: rgba(8, 8, 12, .78); 
 .appointment-admin-heading { position: static; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 17px; background: #17171c; border-bottom: 1px solid var(--line); }
 .appointment-id { color: var(--red); font-size: 10px; font-weight: 900; letter-spacing: .15em; text-transform: uppercase; }
 .appointment-admin-heading h2 { margin: 3px 0 0; font-size: 18px; }
-.appointment-admin-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.appointment-admin-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.appointment-admin-actions [data-email-vehicle] { padding: 8px 11px; font-size: 10px; }
 .appointment-cancel { margin: 0; padding: 8px 11px; color: #ffb0b0; font-size: 10px; }
 .appointment-confirm { margin: 0; padding: 8px 11px; font-size: 10px; }
 .appointment-status.status-confirmada, .user-appointment-card.status-confirmada .appointment-status { color: #96e7b0; border-color: #58b77766; background: #25733e22; }
@@ -1122,6 +1125,30 @@ body.login-scene #login-modal .modal-content { background: rgba(8, 8, 12, .78); 
 .appointment-date { color: white !important; font-size: 15px !important; font-weight: 800; }
 .appointment-location { display: block; margin-top: 7px; color: #83838c; font-size: 10px; overflow-wrap: anywhere; }
 .admin-dtc-section { max-width: 1400px; margin-top: 42px; }
+.dtc-form > select { width: 100%; padding: 12px; margin: 8px 0 16px; color: white; background: #1a1a1e; border: 1px solid var(--line); border-radius: 7px; font: inherit; color-scheme: dark; }
+.dtc-vehicle-reference { padding: 16px; margin: 16px 0; border: 1px solid var(--line); border-radius: 10px; background: #ffffff05; }
+.dtc-vehicle-reference h4 { margin: 0 0 10px; }
+.dtc-sources { display: grid; gap: 8px; margin: 16px 0; }
+.dtc-sources a, .admin-dtc-reference a { color: #ffb3b3; overflow-wrap: anywhere; }
+.admin-dtc-reference { margin-bottom: 14px; color: var(--muted); font-size: 13px; }
+.admin-dtc-reference > summary { cursor: pointer; color: white; }
+.admin-email-section { max-width: 1400px; margin: 32px 0; border: 1px solid var(--line); border-radius: 18px; background: #111115ef; }
+.admin-email-summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: clamp(20px, 3vw, 32px); cursor: pointer; list-style: none; border-radius: 18px; }
+.admin-email-summary::-webkit-details-marker { display: none; }
+.admin-email-summary::after { content: '+'; flex-shrink: 0; color: var(--red); font-size: 30px; }
+.admin-email-section[open] > .admin-email-summary::after { content: '−'; }
+.admin-email-title { display: block; margin: 8px 0 6px; color: white; font-size: clamp(25px, 3vw, 38px); font-weight: 800; }
+.admin-email-description { display: block; color: var(--muted); }
+.admin-email-form { display: grid; gap: 18px; padding: clamp(20px, 3vw, 32px); border-top: 1px solid var(--line); }
+.admin-email-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px; }
+.admin-email-form label { display: grid; gap: 8px; min-width: 0; font-weight: 600; }
+.admin-email-form input, .admin-email-form select, .admin-email-form textarea { width: 100%; min-width: 0; padding: 13px; background: #1a1a1e; color: white; border: 1px solid var(--line); border-radius: 7px; font: inherit; color-scheme: dark; }
+.admin-email-form input[readonly] { color: var(--muted); }
+.admin-email-form textarea { resize: vertical; }
+.admin-email-hint, #admin-email-status { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.admin-email-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+#admin-email-status.is-error { color: #ffb3b3; }
+@media (max-width: 720px) { .admin-email-grid { grid-template-columns: minmax(0, 1fr); } }
 .admin-section-heading { margin-bottom: 18px; }
 .admin-section-heading h2 { margin: 8px 0 6px; color: white; font-size: clamp(25px, 3vw, 38px); }
 .admin-section-heading p { margin: 0; color: var(--muted); }
@@ -1310,3 +1337,31 @@ body.scene-travelling .vehicles-page, body.scene-travelling .auth-page-container
 .auth-card .form-privacy-check input, .contact-form .form-privacy-check input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; padding: 0; accent-color: #d81920; }
 .auth-card input:focus-visible, .contact-form input:focus-visible, .contact-form textarea:focus-visible, .contact-form a:focus-visible { outline: 3px solid #ffb3b3; outline-offset: 3px; }
 .form-privacy-note a:focus-visible, .form-privacy-check a:focus-visible { outline: 3px solid #ffb3b3; outline-offset: 3px; }
+
+.vehicle-photo-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 16px 0; }
+.vehicle-photo-gallery img { width: 100%; height: 160px; object-fit: cover; border-radius: 10px; }
+#vehicle-photos { width: 100%; box-sizing: border-box; }
+
+.dashboard-overview .profile-card { display: flex; justify-content: space-between; align-items: center; gap: 32px; }
+.profile-card-details { flex: 0 1 620px; min-width: 0; }
+.profile-photo-button { position: relative; flex: 0 0 180px; width: 180px; height: 180px; padding: 0; overflow: hidden; border-radius: 28px; border: 1px solid var(--line); background: #202027; color: inherit; cursor: pointer; }
+.profile-photo-button img { width: 100%; height: 100%; object-fit: cover; }
+.profile-photo-button img[hidden], #profile-photo-empty[hidden] { display: none; }
+#profile-photo-empty { display: block; padding: 16px; }
+.profile-photo-caption { position: absolute; bottom: 0; left: 0; right: 0; background: #000b; padding: 14px 8px 20px; font-size: 12px; opacity: 0; transition: opacity 160ms ease; pointer-events: none; }
+.profile-photo-button:hover .profile-photo-caption, .profile-photo-button:focus-visible .profile-photo-caption { opacity: 1; }
+.profile-photo-button:focus-visible { outline: 3px solid #ffb3b3; outline-offset: 4px; }
+.profile-photo-option { padding: 3px; border: 2px solid transparent; background: transparent; border-radius: 12px; cursor: pointer; }
+.profile-photo-option[aria-pressed="true"] { border-color: #e9a83b; }
+#profile-photo-dialog { width: min(650px, 90vw); max-height: 85vh; overflow: auto; }
+@media(max-width: 560px) { .dashboard-overview .profile-card { flex-wrap: wrap; } .profile-photo-button { flex-basis: 140px; width: 140px; height: 140px; } }
+
+.admin-client-photo { display: block; width: 100px; height: 100px; padding: 0; margin: 0 0 10px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #202027; cursor: zoom-in; }
+.admin-client-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.admin-client-photo:focus-visible { outline: 3px solid #ffb3b3; outline-offset: 3px; }
+.admin-client-no-photo { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; }
+.admin-client-photo-dialog { width: min(760px, 90vw); max-height: 90vh; overflow: auto; background: #17171c; color: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+.admin-client-photo-dialog::backdrop { background: #000c; }
+.admin-client-photo-dialog img { display: block; width: 100%; max-height: 65vh; object-fit: contain; margin-bottom: 16px; border-radius: 12px; }
+
+.footer-bottom > .footer-ownership { text-align: center; }

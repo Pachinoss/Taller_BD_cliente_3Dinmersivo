@@ -14,9 +14,14 @@ class User {
     }
 
     public function findById($id) {
-        $stmt = $this->conn->prepare('SELECT id, nombre, telefono, email FROM usuarios WHERE id = :id LIMIT 1');
+        $stmt = $this->conn->prepare('SELECT id, nombre, telefono, email, foto_perfil_url FROM usuarios WHERE id = :id LIMIT 1');
         $stmt->execute(['id' => $id]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function setProfilePhoto($id, string $url): void {
+        $stmt = $this->conn->prepare('UPDATE usuarios SET foto_perfil_url = ? WHERE id = ?');
+        $stmt->execute([$url, $id]);
     }
 
     public function register($nombre, $telefono, $email, $password) {

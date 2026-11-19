@@ -22,6 +22,10 @@ RewriteRule ^pruebas\.html$ - [F,L,NC]
 # Mantener configuración, código interno y pruebas fuera del acceso web.
 RewriteRule (^|/)\. - [F,L]
 RewriteRule ^(?:app|config|tests|SQL|bin|docs|vendor)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:dist|deploy|Publicidad)(?:/|$) - [F,L,NC]
+<FilesMatch "(?i)^(?:composer\.(?:json|lock)|package(?:-lock)?\.json|.*\.(?:ps1|phar))$">
+    Require all denied
+</FilesMatch>
 <FilesMatch "(?i)\.(?:sql|log|ini|bak|old|zip|tgz|gz|md)$">
     Require all denied
 </FilesMatch>
@@ -32,3 +36,10 @@ RewriteCond %{REQUEST_FILENAME} !-d
 
 # Redirigir todo lo demás a index.php en la raíz
 RewriteRule ^(.*)$ index.php [QSA,L]
+
+# Revalidar los módulos para no mezclar versiones del formulario y la API.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(?:js|css)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>

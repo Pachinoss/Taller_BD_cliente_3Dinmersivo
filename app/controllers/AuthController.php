@@ -1,5 +1,10 @@
 <?php
 class AuthController {
+    public function session(): void {
+        $role = !empty($_SESSION['is_admin']) ? 'admin' : (!empty($_SESSION['user_id']) ? 'client' : 'guest');
+        echo json_encode(['csrf' => $_SESSION['csrf'], 'role' => $role]);
+    }
+
     public static function input() {
         $data = json_decode(file_get_contents('php://input'), true);
         if (!is_array($data)) {
@@ -176,6 +181,15 @@ class AuthController {
         }
         $data = self::input();
         if ($data === null) return;
+        if (array_key_exists('foto_perfil_url', $data)) {
+            $url = $data['foto_perfil_url'];
+            if (!is_string($url) || strlen($url) > 2048) { self::reply('Foto inválida', 422); return; }
+            $allowed = (new Vehicle((new Database())->getConnection()))->photosForUser((int) $_SESSION['user_id']);
+            if (!in_array($url, $allowed, true)) { self::reply('Selecciona una foto de tus vehículos', 422); return; }
+            $user->setProfilePhoto($_SESSION['user_id'], $url);
+            self::reply('Foto de perfil actualizada');
+            return;
+        }
         $name = trim($data['nombre'] ?? '');
         $phone = trim($data['telefono'] ?? '');
         $email = trim($data['email'] ?? '');

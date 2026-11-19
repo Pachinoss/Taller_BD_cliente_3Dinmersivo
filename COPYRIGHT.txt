@@ -1,0 +1,6 @@
+Copyright (c) 2026 GermaX.
+Todos los derechos reservados.
+
+Autoría del diseño y del código original del proyecto Taller_BD_cliente.
+
+Las bibliotecas, recursos y demás componentes de terceros conservan sus respectivos avisos de autoría y licencias. Este aviso no sustituye ni modifica dichas licencias.

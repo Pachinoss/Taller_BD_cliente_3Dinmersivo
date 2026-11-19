@@ -1,13 +1,17 @@
+/* Copyright (c) 2026 GermaX. Todos los derechos reservados.
+Consulta COPYRIGHT.txt para el aviso de autoría del proyecto. */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { initializeBookingForm } from './booking-form.js';
-import { initializeVehicles } from './vehicles.js';
+import { initializeBookingForm } from './booking-form.js?v=agenda-archive-20261118';
+import { initializeVehicles } from './vehicles.js?v=agenda-archive-20261118';
+import { initializeProfile } from './profile.js?v=agenda-archive-20261118';
 import { initializeContactForm } from './contact-form.js';
-import { initializeAdminWorkshop } from './admin.js';
+import { initializeAdminWorkshop } from './admin.js?v=vehicle-email-20261111';
 import { initializePasswordReset } from './password-reset.js';
 
 initializeBookingForm();
-initializeVehicles();
+initializeProfile();
+            initializeVehicles();
 initializeContactForm();
 initializeAdminWorkshop();
 initializePasswordReset();
@@ -558,6 +562,7 @@ function initializeScene() {
             currentRoute = destination;
             hoodManuallyControlled = false;
             initializeBookingForm();
+            initializeProfile();
             initializeVehicles();
             initializeContactForm();
             initializeAdminWorkshop();

@@ -61,8 +61,8 @@
     async function request(route, data, method = data === undefined ? 'GET' : 'POST') {
         const response = await fetch(base + 'api/' + route, {
             method,
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content },
-            body: data === undefined ? undefined : JSON.stringify(data)
+            headers: { ...(data instanceof FormData ? {} : { 'Content-Type': 'application/json' }), 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content },
+            body: data === undefined ? undefined : (data instanceof FormData ? data : JSON.stringify(data))
         });
         let result;
         try { result = await response.json(); }

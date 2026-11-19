@@ -60,7 +60,7 @@
           <img src="/Taller_BD_cliente/img/instagram.svg" alt="" width="22" height="22">
         </a>
       </div>
-      <p>© 2026 JADRIAN MOTOR PERFORMANCE · CIF B93828846</p>
+      <p class="footer-ownership">JADRIAN MOTOR PERFORMANCE · CIF B93828846<br>© 2026 GermaX · Diseño y desarrollo web. Todos los derechos reservados.</p>
       <p>Precisión · Potencia · Control</p>
     </div>
   </footer>
@@ -101,7 +101,7 @@
     <form id="help-bot-form" class="help-bot-form"><label for="help-bot-input">¿En qué podemos ayudarte?</label><div><input id="help-bot-input" maxlength="800" autocomplete="off" placeholder="Escribe tu duda…" required><button type="submit">Enviar consulta</button></div><small>No escribas contraseñas ni datos personales.</small></form>
   </section>
   <script type="module" src="/Taller_BD_cliente/public/js/help-bot.js"></script>
-  <script src="/Taller_BD_cliente/public/js/ui.js"></script>
-  <script type="module" src="/Taller_BD_cliente/public/js/<?php echo $pageScript ?? 'main.js'; ?>"></script>
+  <script src="/Taller_BD_cliente/public/js/ui.js?v=<?= filemtime(__DIR__ . '/../../public/js/ui.js') ?>"></script>
+  <script type="module" src="/Taller_BD_cliente/public/js/<?php echo $pageScript ?? 'main.js'; ?>?v=<?= filemtime(__DIR__ . '/../../public/js/' . ($pageScript ?? 'main.js')) ?>"></script>
 </body>
 </html>

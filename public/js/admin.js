@@ -1,6 +1,69 @@
 let disposeWorkshop = () => {};
 export function initializeAdminWorkshop() {
     disposeWorkshop();
+    const emailForm = document.getElementById('admin-vehicle-email-form');
+    if (emailForm && !emailForm.dataset.initialized) {
+        emailForm.dataset.initialized = 'true';
+        const vehicle = document.getElementById('admin-email-vehicle');
+        const recipient = document.getElementById('admin-email-recipient');
+        const subject = document.getElementById('admin-email-subject');
+        const message = document.getElementById('admin-email-message');
+        const status = document.getElementById('admin-email-status');
+        const submit = emailForm.querySelector('[type="submit"]');
+        let sending = false;
+        const updateRecipient = () => { recipient.value = vehicle.selectedOptions[0]?.dataset.email || ''; };
+        vehicle.addEventListener('change', updateRecipient);
+        document.querySelectorAll('[data-email-vehicle]').forEach(button => {
+            button.addEventListener('click', () => {
+                if (sending) return;
+                vehicle.value = button.dataset.emailVehicle;
+                updateRecipient();
+                document.getElementById('admin-email-accordion').open = true;
+                emailForm.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
+                message.focus({ preventScroll: true });
+            });
+        });
+        emailForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (sending || !emailForm.reportValidity()) return;
+            sending = true;
+            const data = { vehiculo_id: Number(vehicle.value), asunto: subject.value.trim(), mensaje: message.value.trim() };
+            const controls = [vehicle, subject, message, submit];
+            controls.forEach(control => { control.disabled = true; });
+            emailForm.setAttribute('aria-busy', 'true');
+            submit.textContent = 'Enviando…';
+            status.textContent = 'Enviando correo al cliente…';
+            status.classList.remove('is-error');
+            try {
+                const result = await window.apiRequest('adminVehicleEmail', data, 'POST');
+                status.textContent = result.message;
+                message.value = '';
+                window.showToast(result.message);
+            } catch (error) {
+                status.textContent = error.message;
+                status.classList.add('is-error');
+                window.showToast(error.message, true);
+            } finally {
+                sending = false;
+                controls.forEach(control => { control.disabled = false; });
+                emailForm.removeAttribute('aria-busy');
+                submit.textContent = 'Enviar correo al cliente';
+            }
+        });
+    }
+    const photoDialog = document.getElementById('admin-client-photo-dialog');
+    if (photoDialog && !photoDialog.dataset.initialized) {
+        photoDialog.dataset.initialized = 'true';
+        document.querySelectorAll('[data-client-photo]').forEach(button => {
+            button.addEventListener('click', () => {
+                const preview = document.getElementById('admin-client-photo-preview');
+                preview.src = button.dataset.clientPhoto;
+                preview.alt = 'Foto de perfil de ' + button.dataset.clientName;
+                document.getElementById('admin-client-photo-title').textContent = button.dataset.clientName;
+                photoDialog.showModal();
+            });
+        });
+    }
     const workshop = document.querySelector('.admin-workshop');
     if (!workshop) {
         window.closeAdminWorkshop = undefined;

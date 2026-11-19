@@ -54,7 +54,9 @@ class AppointmentController {
             AuthController::reply('Selecciona uno de tus vehículos', 403);
             return;
         }
-        (new Appointment($db))->create($_SESSION['user_id'], $vehicle, $data['fecha'] . ' ' . $time . ':00', implode(',', $services), trim($description), $latitude, $longitude, $reprogramming);
+        try {
+            (new Appointment($db))->create($_SESSION['user_id'], $vehicle, $data['fecha'] . ' ' . $time . ':00', implode(',', $services), trim($description), $latitude, $longitude, $reprogramming);
+        } catch (DomainException $error) { AuthController::reply($error->getMessage(), 409); return; }
         AuthController::reply('Solicitud enviada. El taller debe confirmar la cita.', 201);
     }
 
@@ -100,7 +102,9 @@ class AppointmentController {
             return;
         }
         $model = new Appointment((new Database())->getConnection());
-        $changed = $action === 'confirm' ? $model->confirmByAdmin((int) $id) : $model->cancelByAdmin((int) $id);
+        try {
+            $changed = $action === 'confirm' ? $model->confirmByAdmin((int) $id) : $model->cancelByAdmin((int) $id);
+        } catch (DomainException $error) { AuthController::reply($error->getMessage(), 409); return; }
         AuthController::reply(
             $changed ? ($action === 'confirm' ? 'Cita confirmada correctamente' : 'Cita cancelada correctamente') : 'La cita ya no admite esta acción. Actualiza el panel.',
             $changed ? 200 : 409

@@ -28,11 +28,15 @@ try {
 
 // Base efímera en memoria: nunca se conecta a los datos del taller.
 $db = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-$db->exec('CREATE TABLE usuarios (id INTEGER PRIMARY KEY, nombre TEXT, telefono TEXT, email TEXT);
-CREATE TABLE vehiculos (id INTEGER PRIMARY KEY, usuario_id INTEGER, marca TEXT, modelo TEXT, matricula TEXT, km_actual INTEGER);
+$db->sqliteCreateFunction('JSON_LENGTH', static fn($json) => $json === null ? null : count(json_decode($json, true) ?: []), 1);
+$db->sqliteCreateFunction('JSON_UNQUOTE', static fn($value) => $value, 1);
+$db->exec('CREATE TABLE usuarios (id INTEGER PRIMARY KEY, nombre TEXT, telefono TEXT, email TEXT, foto_perfil_url TEXT);
+CREATE TABLE vehiculos (id INTEGER PRIMARY KEY, usuario_id INTEGER, marca TEXT, modelo TEXT, matricula TEXT, km_actual INTEGER, fotos_urls TEXT, archivado_en TEXT);
+CREATE TABLE taller_agenda_lock (id INTEGER PRIMARY KEY);
+INSERT INTO taller_agenda_lock VALUES (1);
 CREATE TABLE citas (id INTEGER PRIMARY KEY, usuario_id INTEGER, vehiculo_id INTEGER, fecha_cita TEXT, servicio TEXT, descripcion TEXT, latitud REAL, longitud REAL, aviso_reprogramacion_aceptado_en TEXT, estado TEXT, cancelada_por TEXT, recordatorio_enviado INTEGER DEFAULT 0);
-INSERT INTO usuarios VALUES (1, "Prueba", "600000000", "test@example.test");
-INSERT INTO vehiculos VALUES (1, 1, "Marca", "Modelo", "TEST", 100);');
+INSERT INTO usuarios VALUES (1, "Prueba", "600000000", "test@example.test", NULL);
+INSERT INTO vehiculos VALUES (1, 1, "Marca", "Modelo", "TEST", 100, NULL, NULL);');
 $appointments = new Appointment($db);
 verifyAudit(AppointmentService::isReprogramming(['stage_123', 'mantenimiento']), 'Stage 1, 2 y 3 requiere el aviso de reprogramación');
 verifyAudit(!AppointmentService::isReprogramming(['mantenimiento']), 'El mantenimiento no requiere el aviso');
