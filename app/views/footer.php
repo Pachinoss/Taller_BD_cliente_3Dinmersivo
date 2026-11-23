@@ -19,7 +19,7 @@
           <p>Accede a tu área de cliente o a la administración del taller.</p>
           <button type="button" class="footer-account-button" onclick="showAuth('footer-login')">Iniciar sesión</button>
           <a class="footer-register-link" href="/Taller_BD_cliente/register">Crear una cuenta</a>
-        <?php endif; ?>
+        <?php endif; ?><br>
           <a class="footer-faq-link" href="/Taller_BD_cliente/faq">Preguntas frecuentes</a>
 
 

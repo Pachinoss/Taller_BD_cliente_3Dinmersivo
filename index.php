@@ -84,6 +84,12 @@ spl_autoload_register(function ($class) {
 $request_path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $base_path = app_base_path();
 $prefix = rtrim($base_path, '/');
+// Apache puede recuperar la capitalización de la carpeta al reescribir en Windows.
+// Ajustar solo el prefijo de instalación; las rutas de la aplicación siguen siendo exactas.
+if (PHP_OS_FAMILY === 'Windows' && strncasecmp($request_path, $prefix, strlen($prefix)) === 0
+    && (strlen($request_path) === strlen($prefix) || ($request_path[strlen($prefix)] ?? '') === '/')) {
+    $request_path = $prefix . substr($request_path, strlen($prefix));
+}
 if ($request_path === $prefix || $request_path === $base_path . 'index.php' || ($base_path === '/' && $request_path === '/')) {
     $uri = '';
 } elseif (str_starts_with($request_path, $base_path)) {
