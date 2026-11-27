@@ -9,7 +9,7 @@ El usuario quiere mantener PHP, MVC, PDO y la IA local gratuita. No migrar a Fir
 3. Instalar Apache con reescritura de URL, PHP con PDO MySQL y cURL y MySQL 8. Los SQL actuales usan utf8mb4_0900_ai_ci; MariaDB requiere adaptar la intercalación.
 4. Subir el proyecto y configurar las credenciales de la base de datos fuera del acceso público. Importar SQL/00_instalacion_completa.sql para una instalación nueva; no ejecutar el script de vaciado.
 5. Revisar las rutas absolutas /Taller_BD_cliente/ si se publica directamente en la raíz del dominio.
-6. Instalar Ollama en el mismo servidor y descargar qwen3:0.6b. La instalación local del Mac no se transfiere al subir los archivos de la web.
+6. Instalar Ollama en el mismo servidor y descargar qwen3.5:0.8b. La instalación local del Mac no se transfiere al subir los archivos de la web.
 7. Configurar Ollama como servicio con inicio automático. PHP debe poder acceder a 127.0.0.1:11434; no publicar ese puerto en Internet.
 8. Configurar dominio, HTTPS y credenciales definitivas de administración.
 9. Comprobar registro, inicio de sesión, vehículos, citas, DTC y asistente. Medir respuestas simultáneas y verificar el mensaje alternativo de contacto si Ollama falla.

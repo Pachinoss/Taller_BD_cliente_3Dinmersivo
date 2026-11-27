@@ -1,6 +1,23 @@
 <?php
 class LocalAssistant {
     public function respond(string $message, array $history): array {
+        $question = trim(mb_strtolower($message), " ¿?¡!.\t\n\r");
+        $quick = match ($question) {
+            'pedir cita', 'cómo pido cita', 'como pido cita', 'quiero pedir cita' =>
+                ['Inicia sesión y abre «Pedir cita». Elige tu vehículo, indica el motivo y selecciona la fecha y hora que prefieres. El taller te confirmará la disponibilidad.', 'cita', 'Solicitar cita'],
+            'mis vehículos', 'mis vehiculos' =>
+                ['Abre tu panel y entra en «Garaje» para ver tus coches. Si aún no aparece el tuyo, pulsa «Añadir vehículo».', 'vehicles', 'Abrir mi panel'],
+            'consultar dtc' =>
+                ['En tu panel, abre «Diagnóstico OBD2», introduce el código y pulsa «Consultar». El resultado es orientativo.', 'vehicles', 'Abrir mi panel'],
+            'contacto' =>
+                ['Puedes llamar al 919 515 580, escribir por WhatsApp al 613 987 304 o usar el formulario de contacto.', 'contacto', 'Contactar con el taller'],
+            default => null,
+        };
+        if ($quick !== null) {
+            [$text, $path, $label] = $quick;
+            return ['text' => $text, 'link' => [$label, function_exists('app_url') ? app_url($path) : '/' . $path]];
+        }
+
         $services = implode(', ', array_column(AppointmentService::options(), 0));
         $instructions = <<<TEXT
 Eres el asistente virtual de JADRIAN MOTOR PERFORMANCE. Responde en español natural, amable y profesional. Ayuda exclusivamente sobre este taller, su web y sus gestiones. No eres una persona ni un mecánico que haya inspeccionado el coche.
@@ -50,9 +67,9 @@ TEXT;
         curl_setopt_array($curl, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_TIMEOUT => 90,
             CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
-            CURLOPT_POSTFIELDS => json_encode(['model' => 'qwen3:0.6b', 'messages' => $messages,
-                'stream' => false, 'think' => false, 'format' => $schema,
-                'options' => ['temperature' => 0.25, 'num_predict' => 450, 'num_ctx' => 4096]], JSON_THROW_ON_ERROR),
+            CURLOPT_POSTFIELDS => json_encode(['model' => 'qwen3.5:0.8b', 'messages' => $messages,
+                'stream' => false, 'keep_alive' => '30m', 'think' => false, 'format' => $schema,
+                'options' => ['num_gpu' => (int) Environment::get('ASSISTANT_GPU_LAYERS', '-1'), 'temperature' => 0.25, 'num_predict' => 450, 'num_ctx' => 4096]], JSON_THROW_ON_ERROR),
         ]);
         $raw = curl_exec($curl);
         $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);

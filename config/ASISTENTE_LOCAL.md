@@ -1,13 +1,13 @@
 # Asistente local del taller
 
-Ollama ejecuta `qwen3:0.6b` (aproximadamente 523 MB de descarga) en el Mac. PHP llama únicamente a `127.0.0.1:11434`, sin claves API ni servicios de IA externos. El modelo pequeño tiene limitaciones de comprensión; no sustituye el diagnóstico del taller.
+Ollama ejecuta `qwen3.5:0.8b` (aproximadamente 1,32 GB de descarga) en el Mac. PHP llama únicamente a `127.0.0.1:11434`, sin claves API ni servicios de IA externos. El modelo pequeño tiene limitaciones de comprensión; no sustituye el diagnóstico del taller.
 
 Instalación en otro Mac con Homebrew:
 
 ```sh
 brew install ollama
 brew services start ollama
-ollama pull qwen3:0.6b
+ollama pull qwen3.5:0.8b
 ```
 
 Comprobar: `ollama list` y `ollama ps`. Detener: `brew services stop ollama`. Reiniciar: `brew services restart ollama`.

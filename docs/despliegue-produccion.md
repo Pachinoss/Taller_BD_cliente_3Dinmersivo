@@ -47,7 +47,7 @@ Permitir al usuario PHP escribir en `public/uploads/vehicles` y en su almacenami
 
 ## 4. Asistente y recordatorios
 
-El asistente necesita Ollama en el mismo servidor, escuchando solo en `127.0.0.1:11434`, con el modelo `qwen3:0.6b`. Subir el ZIP no instala ese servicio. Si el hosting no permite Ollama, el asistente mostrará su respuesta alternativa de contacto. El resto de la aplicación no depende de Ollama.
+El asistente necesita Ollama en el mismo servidor, escuchando solo en `127.0.0.1:11434`, con el modelo `qwen3.5:0.8b`. Subir el ZIP no instala ese servicio. Si el hosting no permite Ollama, el asistente mostrará su respuesta alternativa de contacto. El resto de la aplicación no depende de Ollama.
 
 Para recordatorios, comprobar primero sin enviar correo:
 
